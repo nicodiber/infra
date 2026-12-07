@@ -91,6 +91,7 @@ export const LICENCIA = {
       seccion: 'Notas',
       max: 2000,
       alPie: true,
+      avisarContrasena: true,
     },
   ],
 };

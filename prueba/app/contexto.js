@@ -12,6 +12,8 @@
  * @property {ReturnType<typeof import('../features/ajustes/services/ajustes.repo.js').crearRepoAjustes>} ajustes
  * @property {import('../features/usuarios/services/usuarios.repo.js').RepoUsuarios} usuarios
  * @property {import('../features/solicitudes/services/solicitudes.repo.js').RepoSolicitudes} solicitudes
+ * @property {import('../shared/data/entidad.repo.js').RepoEntidad} dominios
+ * @property {import('../features/credenciales/services/credenciales.repo.js').RepoCredenciales} credenciales
  */
 
 /**

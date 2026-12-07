@@ -1,5 +1,5 @@
 {
- "version_demo": 1,
+ "version_demo": 2,
  "generado_el": "2026-12-07",
  "aviso": "Datos FICTICIOS de la demo de Infradoc.",
  "colecciones": {
@@ -8,23 +8,23 @@
     "id": "org-demo-1",
     "organizacion_nombre": "Estudio Contable Ficticio",
     "organizacion_notas": "Organización de ejemplo. Todos los datos son inventados.",
+    "baja": null,
     "creado_en": "2026-12-01T12:00:00.000Z",
     "creado_por": "usr-demo-superadmin",
     "actualizado_en": "2026-12-01T12:00:00.000Z",
     "actualizado_por": "usr-demo-superadmin",
-    "revision": 1,
-    "baja": null
+    "revision": 1
    },
    {
     "id": "org-demo-2",
     "organizacion_nombre": "Panadería Ejemplo",
     "organizacion_notas": null,
+    "baja": null,
     "creado_en": "2026-12-01T12:01:00.000Z",
     "creado_por": "usr-demo-superadmin",
     "actualizado_en": "2026-12-01T12:01:00.000Z",
     "actualizado_por": "usr-demo-superadmin",
-    "revision": 1,
-    "baja": null
+    "revision": 1
    }
   ],
   "licencias": [
@@ -34,16 +34,16 @@
     "licencia_producto": "Suite de Oficina Ficticia",
     "licencia_cantidad": 15,
     "licencia_vencimiento": "2027-06-25",
-    "proveedor_id": "demo-0004",
+    "proveedor_id": "demo-0006",
     "licencia_renovacion_automatica": true,
     "licencia_notas": "Se sumaron 3 puestos por el ingreso de personal nuevo.",
-    "id": "demo-0011",
-    "creado_en": "2026-12-01T12:07:00.000Z",
+    "baja": null,
+    "id": "demo-0013",
+    "creado_en": "2026-12-01T12:09:00.000Z",
     "creado_por": "usr-demo-admin",
-    "actualizado_en": "2026-12-01T12:08:00.000Z",
+    "actualizado_en": "2026-12-01T12:10:00.000Z",
     "actualizado_por": "usr-demo-admin",
-    "revision": 2,
-    "baja": null
+    "revision": 2
    },
    {
     "organizacion_id": "org-demo-1",
@@ -51,16 +51,16 @@
     "licencia_producto": "Antivirus Ejemplo Empresas",
     "licencia_cantidad": 20,
     "licencia_vencimiento": "2026-12-19",
-    "proveedor_id": "demo-0006",
+    "proveedor_id": "demo-0008",
     "licencia_renovacion_automatica": false,
     "licencia_notas": null,
-    "id": "demo-0014",
-    "creado_en": "2026-12-01T12:09:00.000Z",
+    "baja": null,
+    "id": "demo-0016",
+    "creado_en": "2026-12-01T12:11:00.000Z",
     "creado_por": "usr-demo-operario",
-    "actualizado_en": "2026-12-01T12:09:00.000Z",
+    "actualizado_en": "2026-12-01T12:11:00.000Z",
     "actualizado_por": "usr-demo-operario",
-    "revision": 1,
-    "baja": null
+    "revision": 1
    },
    {
     "organizacion_id": "org-demo-1",
@@ -68,33 +68,33 @@
     "licencia_producto": "Copias de Seguridad Demo",
     "licencia_cantidad": 1,
     "licencia_vencimiento": "2026-11-17",
-    "proveedor_id": "demo-0004",
+    "proveedor_id": "demo-0006",
     "licencia_notas": "Hay que decidir si se renueva.",
     "licencia_renovacion_automatica": false,
-    "id": "demo-0016",
-    "creado_en": "2026-12-01T12:10:00.000Z",
+    "baja": null,
+    "id": "demo-0018",
+    "creado_en": "2026-12-01T12:12:00.000Z",
     "creado_por": "usr-demo-admin",
-    "actualizado_en": "2026-12-01T12:10:00.000Z",
+    "actualizado_en": "2026-12-01T12:12:00.000Z",
     "actualizado_por": "usr-demo-admin",
-    "revision": 1,
-    "baja": null
+    "revision": 1
    },
    {
     "organizacion_id": "org-demo-1",
     "licencia_tipo": "perpetua",
     "licencia_producto": "Editor de Planos Ficticio 2024",
     "licencia_cantidad": 2,
-    "proveedor_id": "demo-0006",
+    "proveedor_id": "demo-0008",
     "licencia_vencimiento": null,
     "licencia_renovacion_automatica": false,
     "licencia_notas": null,
-    "id": "demo-0018",
-    "creado_en": "2026-12-01T12:11:00.000Z",
+    "baja": null,
+    "id": "demo-0020",
+    "creado_en": "2026-12-01T12:13:00.000Z",
     "creado_por": "usr-demo-admin",
-    "actualizado_en": "2026-12-01T12:11:00.000Z",
+    "actualizado_en": "2026-12-01T12:13:00.000Z",
     "actualizado_por": "usr-demo-admin",
-    "revision": 1,
-    "baja": null
+    "revision": 1
    },
    {
     "organizacion_id": "org-demo-1",
@@ -105,17 +105,17 @@
     "proveedor_id": null,
     "licencia_renovacion_automatica": false,
     "licencia_notas": null,
-    "id": "demo-0020",
-    "creado_en": "2026-12-01T12:12:00.000Z",
-    "creado_por": "usr-demo-admin",
-    "actualizado_en": "2026-12-01T12:13:00.000Z",
-    "actualizado_por": "usr-demo-admin",
-    "revision": 2,
     "baja": {
      "en": "2026-12-03T15:00:00Z",
      "por": "usr-demo-admin",
      "motivo": "Se cambió de producto."
-    }
+    },
+    "id": "demo-0022",
+    "creado_en": "2026-12-01T12:14:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:15:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 2
    },
    {
     "organizacion_id": "org-demo-2",
@@ -126,13 +126,13 @@
     "licencia_vencimiento": null,
     "licencia_renovacion_automatica": false,
     "licencia_notas": null,
-    "id": "demo-0023",
-    "creado_en": "2026-12-01T12:14:00.000Z",
+    "baja": null,
+    "id": "demo-0025",
+    "creado_en": "2026-12-01T12:16:00.000Z",
     "creado_por": "usr-demo-superadmin",
-    "actualizado_en": "2026-12-01T12:14:00.000Z",
+    "actualizado_en": "2026-12-01T12:16:00.000Z",
     "actualizado_por": "usr-demo-superadmin",
-    "revision": 1,
-    "baja": null
+    "revision": 1
    }
   ],
   "proveedores": [
@@ -140,41 +140,65 @@
     "organizacion_id": "org-demo-1",
     "proveedor_nombre": "Distribuidora Software Ficticia",
     "proveedor_notas": "Contacto comercial: ventas (dato ficticio).",
-    "id": "demo-0004",
-    "creado_en": "2026-12-01T12:03:00.000Z",
+    "baja": null,
+    "id": "demo-0006",
+    "creado_en": "2026-12-01T12:05:00.000Z",
     "creado_por": "usr-demo-admin",
-    "actualizado_en": "2026-12-01T12:03:00.000Z",
+    "actualizado_en": "2026-12-01T12:05:00.000Z",
     "actualizado_por": "usr-demo-admin",
-    "revision": 1,
-    "baja": null
+    "revision": 1
    },
    {
     "organizacion_id": "org-demo-1",
     "proveedor_nombre": "Mayorista Demo",
     "proveedor_notas": null,
-    "id": "demo-0006",
-    "creado_en": "2026-12-01T12:04:00.000Z",
+    "baja": null,
+    "id": "demo-0008",
+    "creado_en": "2026-12-01T12:06:00.000Z",
     "creado_por": "usr-demo-admin",
-    "actualizado_en": "2026-12-01T12:04:00.000Z",
+    "actualizado_en": "2026-12-01T12:06:00.000Z",
     "actualizado_por": "usr-demo-admin",
-    "revision": 1,
-    "baja": null
+    "revision": 1
    },
    {
     "organizacion_id": "org-demo-1",
     "proveedor_nombre": "Proveedor Anterior Ficticio",
     "proveedor_notas": null,
-    "id": "demo-0008",
-    "creado_en": "2026-12-01T12:05:00.000Z",
-    "creado_por": "usr-demo-admin",
-    "actualizado_en": "2026-12-01T12:06:00.000Z",
-    "actualizado_por": "usr-demo-admin",
-    "revision": 2,
     "baja": {
      "en": "2026-12-02T10:00:00Z",
      "por": "usr-demo-admin",
      "motivo": "Dejamos de comprarle."
-    }
+    },
+    "id": "demo-0010",
+    "creado_en": "2026-12-01T12:07:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:08:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 2
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "proveedor_nombre": "Registrador Ficticio",
+    "proveedor_notas": null,
+    "baja": null,
+    "id": "demo-0027",
+    "creado_en": "2026-12-01T12:17:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:17:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "proveedor_nombre": "Hosting Ejemplo",
+    "proveedor_notas": null,
+    "baja": null,
+    "id": "demo-0029",
+    "creado_en": "2026-12-01T12:18:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:18:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 1
    }
   ],
   "ajustes": [
@@ -182,16 +206,335 @@
     "id": "anticipacion-licencia",
     "ajuste_tipo": "licencia",
     "ajuste_anticipacion_dias": 30,
+    "baja": null,
     "creado_en": "2026-12-01T12:02:00.000Z",
     "creado_por": "usr-demo-superadmin",
     "actualizado_en": "2026-12-01T12:02:00.000Z",
     "actualizado_por": "usr-demo-superadmin",
-    "revision": 1,
-    "baja": null
+    "revision": 1
+   },
+   {
+    "id": "anticipacion-dominio",
+    "ajuste_tipo": "dominio",
+    "ajuste_anticipacion_dias": 30,
+    "baja": null,
+    "creado_en": "2026-12-01T12:03:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:03:00.000Z",
+    "actualizado_por": "usr-demo-superadmin",
+    "revision": 1
+   },
+   {
+    "id": "anticipacion-credencial",
+    "ajuste_tipo": "credencial",
+    "ajuste_anticipacion_dias": 30,
+    "baja": null,
+    "creado_en": "2026-12-01T12:04:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:04:00.000Z",
+    "actualizado_por": "usr-demo-superadmin",
+    "revision": 1
    }
   ],
   "usuarios": [],
   "plantillas": [],
+  "solicitudes": [],
+  "dominios": [
+   {
+    "organizacion_id": "org-demo-1",
+    "dominio_titular": "Estudio Contable Ficticio",
+    "dominio_nombre": "estudio-ficticio.com.ar",
+    "dominio_tipo": "dominio",
+    "proveedor_id": "demo-0027",
+    "dominio_dns_delegado": "DNS Ejemplo (ns1 / ns2)",
+    "dominio_vencimiento": "2026-12-17",
+    "dominio_renovacion": "manual",
+    "dominio_notas": "Registros MX hacia el correo de ejemplo. Datos inventados.",
+    "baja": null,
+    "id": "demo-0031",
+    "creado_en": "2026-12-01T12:19:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:19:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "dominio_titular": "Automático",
+    "dominio_nombre": "*.estudio-ficticio.com.ar",
+    "dominio_tipo": "ssl",
+    "dominio_vencimiento": "2027-01-01",
+    "dominio_renovacion": "automatica",
+    "proveedor_id": null,
+    "dominio_dns_delegado": null,
+    "dominio_notas": null,
+    "baja": null,
+    "id": "demo-0033",
+    "creado_en": "2026-12-01T12:20:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:20:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "dominio_titular": "Estudio Contable Ficticio",
+    "dominio_nombre": "correo.estudio-ficticio.com.ar",
+    "dominio_tipo": "correo",
+    "proveedor_id": "demo-0029",
+    "dominio_vencimiento": "2027-06-15",
+    "dominio_renovacion": "automatica",
+    "dominio_dns_delegado": "DNS Ejemplo",
+    "dominio_notas": null,
+    "baja": null,
+    "id": "demo-0035",
+    "creado_en": "2026-12-01T12:21:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:22:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 2
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "dominio_nombre": "ns1.estudio-ficticio.com.ar",
+    "dominio_tipo": "dns",
+    "dominio_dns_delegado": "DNS Ejemplo",
+    "proveedor_id": null,
+    "dominio_titular": null,
+    "dominio_vencimiento": null,
+    "dominio_renovacion": null,
+    "dominio_notas": null,
+    "baja": null,
+    "id": "demo-0038",
+    "creado_en": "2026-12-01T12:23:00.000Z",
+    "creado_por": "usr-demo-operario",
+    "actualizado_en": "2026-12-01T12:23:00.000Z",
+    "actualizado_por": "usr-demo-operario",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "dominio_titular": "Estudio Contable Ficticio",
+    "dominio_nombre": "web-vieja.estudio-ficticio.com.ar",
+    "dominio_tipo": "hosting",
+    "proveedor_id": "demo-0029",
+    "dominio_vencimiento": "2026-11-22",
+    "dominio_notas": "Hay que decidir si se migra o se da de baja.",
+    "dominio_dns_delegado": null,
+    "dominio_renovacion": null,
+    "baja": null,
+    "id": "demo-0040",
+    "creado_en": "2026-12-01T12:24:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:24:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "dominio_titular": "Estudio Contable Ficticio",
+    "dominio_nombre": "estudio-ficticio.net",
+    "dominio_tipo": "dominio",
+    "dominio_vencimiento": "2026-05-21",
+    "proveedor_id": null,
+    "dominio_dns_delegado": null,
+    "dominio_renovacion": null,
+    "dominio_notas": null,
+    "baja": {
+     "en": "2026-12-04T10:00:00Z",
+     "por": "usr-demo-admin",
+     "motivo": "No se renovó."
+    },
+    "id": "demo-0042",
+    "creado_en": "2026-12-01T12:25:00.000Z",
+    "creado_por": "usr-demo-admin",
+    "actualizado_en": "2026-12-01T12:26:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 2
+   },
+   {
+    "organizacion_id": "org-demo-2",
+    "dominio_nombre": "panaderia-ejemplo.com.ar",
+    "dominio_tipo": "dominio",
+    "dominio_vencimiento": "2027-10-03",
+    "proveedor_id": null,
+    "dominio_titular": null,
+    "dominio_dns_delegado": null,
+    "dominio_renovacion": null,
+    "dominio_notas": null,
+    "baja": null,
+    "id": "demo-0045",
+    "creado_en": "2026-12-01T12:27:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:27:00.000Z",
+    "actualizado_por": "usr-demo-superadmin",
+    "revision": 1
+   }
+  ],
+  "credenciales": [
+   {
+    "organizacion_id": "org-demo-1",
+    "credencial_nombre": "iDRAC SRV-01",
+    "credencial_tipo": "consola",
+    "credencial_usuario": "root",
+    "credencial_acceso": "https://192.0.2.10",
+    "credencial_notas": "Solo desde la red de gestión (dato ficticio).",
+    "credencial_secreto_cambio": "5b2768b4-1f98-489a-a61c-7d1735b01700",
+    "dominio_id": null,
+    "credencial_vencimiento": null,
+    "baja": null,
+    "id": "demo-0047",
+    "creado_en": "2026-12-01T12:28:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:28:00.000Z",
+    "actualizado_por": "usr-demo-superadmin",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "credencial_nombre": "Panel del registrador",
+    "credencial_tipo": "dominio",
+    "credencial_usuario": "admin@estudio-ficticio.com.ar",
+    "credencial_acceso": "https://panel.registrador-ficticio.example",
+    "dominio_id": "demo-0031",
+    "credencial_vencimiento": "2026-12-15",
+    "credencial_notas": "Rotar la clave cada 180 días.",
+    "credencial_secreto_cambio": "0a24d8a6-2fcd-4880-bb89-26e61617ee5a",
+    "baja": null,
+    "id": "demo-0049",
+    "creado_en": "2026-12-01T12:29:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:29:00.000Z",
+    "actualizado_por": "usr-demo-superadmin",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "credencial_nombre": "VPN Oficina",
+    "credencial_tipo": "vpn",
+    "credencial_usuario": "vpn-admin",
+    "credencial_acceso": "vpn.estudio-ficticio.com.ar",
+    "credencial_vencimiento": "2027-04-06",
+    "credencial_secreto_cambio": "932c4d62-b867-41f4-b617-be11721beb37",
+    "dominio_id": null,
+    "credencial_notas": null,
+    "baja": null,
+    "id": "demo-0051",
+    "creado_en": "2026-12-01T12:30:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:30:00.000Z",
+    "actualizado_por": "usr-demo-superadmin",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "credencial_nombre": "Wi-Fi Oficina",
+    "credencial_tipo": "wifi",
+    "credencial_usuario": "OFICINA-DEMO",
+    "dominio_id": null,
+    "credencial_acceso": null,
+    "credencial_vencimiento": null,
+    "credencial_notas": null,
+    "id": "demo-0053",
+    "revision": 2,
+    "credencial_secreto_cambio": "0ab1e763-3e5e-4022-a05c-4b527bab984e",
+    "baja": null,
+    "creado_en": "2026-12-01T12:31:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:32:00.000Z",
+    "actualizado_por": "usr-demo-superadmin"
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "credencial_nombre": "Firewall de borde",
+    "credencial_tipo": "firewall",
+    "credencial_usuario": "admin",
+    "credencial_acceso": "https://192.0.2.1",
+    "credencial_vencimiento": "2026-12-02",
+    "credencial_secreto_cambio": "43986b4c-f7c5-4b51-884b-f9b74d6c910a",
+    "dominio_id": null,
+    "credencial_notas": null,
+    "baja": null,
+    "id": "demo-0056",
+    "creado_en": "2026-12-01T12:33:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:33:00.000Z",
+    "actualizado_por": "usr-demo-superadmin",
+    "revision": 1
+   },
+   {
+    "organizacion_id": "org-demo-1",
+    "credencial_nombre": "VPN anterior",
+    "credencial_tipo": "vpn",
+    "credencial_usuario": "vpn-viejo",
+    "credencial_secreto_cambio": "41a2c7fc-f01d-4ea0-85d5-7903399b3c56",
+    "dominio_id": null,
+    "credencial_acceso": null,
+    "credencial_vencimiento": null,
+    "credencial_notas": null,
+    "baja": {
+     "en": "2026-12-05T09:00:00Z",
+     "por": "usr-demo-admin",
+     "motivo": "Se cambió de proveedor de VPN."
+    },
+    "id": "demo-0058",
+    "creado_en": "2026-12-01T12:34:00.000Z",
+    "creado_por": "usr-demo-superadmin",
+    "actualizado_en": "2026-12-01T12:35:00.000Z",
+    "actualizado_por": "usr-demo-admin",
+    "revision": 2
+   }
+  ],
+  "secretos": [
+   {
+    "id": "demo-0047",
+    "organizacion_id": "org-demo-1",
+    "secreto_valor": "demo-idrac-1234",
+    "creado_en": "2026-12-01T12:28:00.000Z"
+   },
+   {
+    "id": "demo-0049",
+    "organizacion_id": "org-demo-1",
+    "secreto_valor": "demo-panel-1234",
+    "creado_en": "2026-12-01T12:29:00.000Z"
+   },
+   {
+    "id": "demo-0051",
+    "organizacion_id": "org-demo-1",
+    "secreto_valor": "demo-vpn-1234",
+    "creado_en": "2026-12-01T12:30:00.000Z"
+   },
+   {
+    "id": "demo-0053",
+    "organizacion_id": "org-demo-1",
+    "secreto_valor": "demo-wifi-5678",
+    "creado_en": "2026-12-01T12:32:00.000Z"
+   },
+   {
+    "id": "demo-0056",
+    "organizacion_id": "org-demo-1",
+    "secreto_valor": "demo-fw-1234",
+    "creado_en": "2026-12-01T12:33:00.000Z"
+   },
+   {
+    "id": "demo-0058",
+    "organizacion_id": "org-demo-1",
+    "secreto_valor": "demo-vpnvieja-1234",
+    "creado_en": "2026-12-01T12:34:00.000Z"
+   }
+  ],
+  "accesos": [
+   {
+    "credencial_id": "demo-0047",
+    "organizacion_id": "org-demo-1",
+    "acceso_usuario": "usr-demo-superadmin",
+    "acceso_accion": "mostrar",
+    "acceso_desde": "Ficha de la credencial · datos de ejemplo",
+    "acceso_resumen": "iDRAC SRV-01",
+    "id": "demo-0061",
+    "creado_en": "2026-12-01T12:36:00.000Z"
+   }
+  ],
   "historial": [
    {
     "entidad": "organizaciones",
@@ -255,8 +598,52 @@
     "id": "demo-0003"
    },
    {
+    "entidad": "ajustes",
+    "entidad_id": "anticipacion-dominio",
+    "organizacion_id": null,
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "ajuste_anticipacion_dias",
+      "anterior": null,
+      "nuevo": 30
+     },
+     {
+      "campo": "ajuste_tipo",
+      "anterior": null,
+      "nuevo": "dominio"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:03:00.000Z",
+    "id": "demo-0004"
+   },
+   {
+    "entidad": "ajustes",
+    "entidad_id": "anticipacion-credencial",
+    "organizacion_id": null,
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "ajuste_anticipacion_dias",
+      "anterior": null,
+      "nuevo": 30
+     },
+     {
+      "campo": "ajuste_tipo",
+      "anterior": null,
+      "nuevo": "credencial"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:04:00.000Z",
+    "id": "demo-0005"
+   },
+   {
     "entidad": "proveedores",
-    "entidad_id": "demo-0004",
+    "entidad_id": "demo-0006",
     "organizacion_id": "org-demo-1",
     "revision": 1,
     "accion": "alta",
@@ -278,29 +665,7 @@
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:03:00.000Z",
-    "id": "demo-0005"
-   },
-   {
-    "entidad": "proveedores",
-    "entidad_id": "demo-0006",
-    "organizacion_id": "org-demo-1",
-    "revision": 1,
-    "accion": "alta",
-    "cambios": [
-     {
-      "campo": "organizacion_id",
-      "anterior": null,
-      "nuevo": "org-demo-1"
-     },
-     {
-      "campo": "proveedor_nombre",
-      "anterior": null,
-      "nuevo": "Mayorista Demo"
-     }
-    ],
-    "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:04:00.000Z",
+    "creado_en": "2026-12-01T12:05:00.000Z",
     "id": "demo-0007"
    },
    {
@@ -318,16 +683,38 @@
      {
       "campo": "proveedor_nombre",
       "anterior": null,
-      "nuevo": "Proveedor Anterior Ficticio"
+      "nuevo": "Mayorista Demo"
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:05:00.000Z",
+    "creado_en": "2026-12-01T12:06:00.000Z",
     "id": "demo-0009"
    },
    {
     "entidad": "proveedores",
-    "entidad_id": "demo-0008",
+    "entidad_id": "demo-0010",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     },
+     {
+      "campo": "proveedor_nombre",
+      "anterior": null,
+      "nuevo": "Proveedor Anterior Ficticio"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:07:00.000Z",
+    "id": "demo-0011"
+   },
+   {
+    "entidad": "proveedores",
+    "entidad_id": "demo-0010",
     "organizacion_id": "org-demo-1",
     "revision": 2,
     "accion": "baja",
@@ -343,12 +730,12 @@
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:06:00.000Z",
-    "id": "demo-0010"
+    "creado_en": "2026-12-01T12:08:00.000Z",
+    "id": "demo-0012"
    },
    {
     "entidad": "licencias",
-    "entidad_id": "demo-0011",
+    "entidad_id": "demo-0013",
     "organizacion_id": "org-demo-1",
     "revision": 1,
     "accion": "alta",
@@ -386,16 +773,16 @@
      {
       "campo": "proveedor_id",
       "anterior": null,
-      "nuevo": "demo-0004"
+      "nuevo": "demo-0006"
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:07:00.000Z",
-    "id": "demo-0012"
+    "creado_en": "2026-12-01T12:09:00.000Z",
+    "id": "demo-0014"
    },
    {
     "entidad": "licencias",
-    "entidad_id": "demo-0011",
+    "entidad_id": "demo-0013",
     "organizacion_id": "org-demo-1",
     "revision": 2,
     "accion": "cambio",
@@ -412,12 +799,12 @@
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:08:00.000Z",
-    "id": "demo-0013"
+    "creado_en": "2026-12-01T12:10:00.000Z",
+    "id": "demo-0015"
    },
    {
     "entidad": "licencias",
-    "entidad_id": "demo-0014",
+    "entidad_id": "demo-0016",
     "organizacion_id": "org-demo-1",
     "revision": 1,
     "accion": "alta",
@@ -455,16 +842,16 @@
      {
       "campo": "proveedor_id",
       "anterior": null,
-      "nuevo": "demo-0006"
+      "nuevo": "demo-0008"
      }
     ],
     "creado_por": "usr-demo-operario",
-    "creado_en": "2026-12-01T12:09:00.000Z",
-    "id": "demo-0015"
+    "creado_en": "2026-12-01T12:11:00.000Z",
+    "id": "demo-0017"
    },
    {
     "entidad": "licencias",
-    "entidad_id": "demo-0016",
+    "entidad_id": "demo-0018",
     "organizacion_id": "org-demo-1",
     "revision": 1,
     "accion": "alta",
@@ -507,16 +894,16 @@
      {
       "campo": "proveedor_id",
       "anterior": null,
-      "nuevo": "demo-0004"
+      "nuevo": "demo-0006"
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:10:00.000Z",
-    "id": "demo-0017"
+    "creado_en": "2026-12-01T12:12:00.000Z",
+    "id": "demo-0019"
    },
    {
     "entidad": "licencias",
-    "entidad_id": "demo-0018",
+    "entidad_id": "demo-0020",
     "organizacion_id": "org-demo-1",
     "revision": 1,
     "accion": "alta",
@@ -549,16 +936,16 @@
      {
       "campo": "proveedor_id",
       "anterior": null,
-      "nuevo": "demo-0006"
+      "nuevo": "demo-0008"
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:11:00.000Z",
-    "id": "demo-0019"
+    "creado_en": "2026-12-01T12:13:00.000Z",
+    "id": "demo-0021"
    },
    {
     "entidad": "licencias",
-    "entidad_id": "demo-0020",
+    "entidad_id": "demo-0022",
     "organizacion_id": "org-demo-1",
     "revision": 1,
     "accion": "alta",
@@ -595,12 +982,12 @@
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:12:00.000Z",
-    "id": "demo-0021"
+    "creado_en": "2026-12-01T12:14:00.000Z",
+    "id": "demo-0023"
    },
    {
     "entidad": "licencias",
-    "entidad_id": "demo-0020",
+    "entidad_id": "demo-0022",
     "organizacion_id": "org-demo-1",
     "revision": 2,
     "accion": "baja",
@@ -616,12 +1003,12 @@
      }
     ],
     "creado_por": "usr-demo-admin",
-    "creado_en": "2026-12-01T12:13:00.000Z",
-    "id": "demo-0022"
+    "creado_en": "2026-12-01T12:15:00.000Z",
+    "id": "demo-0024"
    },
    {
     "entidad": "licencias",
-    "entidad_id": "demo-0023",
+    "entidad_id": "demo-0025",
     "organizacion_id": "org-demo-2",
     "revision": 1,
     "accion": "alta",
@@ -653,8 +1040,687 @@
      }
     ],
     "creado_por": "usr-demo-superadmin",
-    "creado_en": "2026-12-01T12:14:00.000Z",
-    "id": "demo-0024"
+    "creado_en": "2026-12-01T12:16:00.000Z",
+    "id": "demo-0026"
+   },
+   {
+    "entidad": "proveedores",
+    "entidad_id": "demo-0027",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     },
+     {
+      "campo": "proveedor_nombre",
+      "anterior": null,
+      "nuevo": "Registrador Ficticio"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:17:00.000Z",
+    "id": "demo-0028"
+   },
+   {
+    "entidad": "proveedores",
+    "entidad_id": "demo-0029",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     },
+     {
+      "campo": "proveedor_nombre",
+      "anterior": null,
+      "nuevo": "Hosting Ejemplo"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:18:00.000Z",
+    "id": "demo-0030"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0031",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "dominio_dns_delegado",
+      "anterior": null,
+      "nuevo": "DNS Ejemplo (ns1 / ns2)"
+     },
+     {
+      "campo": "dominio_nombre",
+      "anterior": null,
+      "nuevo": "estudio-ficticio.com.ar"
+     },
+     {
+      "campo": "dominio_notas",
+      "anterior": null,
+      "nuevo": "Registros MX hacia el correo de ejemplo. Datos inventados."
+     },
+     {
+      "campo": "dominio_renovacion",
+      "anterior": null,
+      "nuevo": "manual"
+     },
+     {
+      "campo": "dominio_tipo",
+      "anterior": null,
+      "nuevo": "dominio"
+     },
+     {
+      "campo": "dominio_titular",
+      "anterior": null,
+      "nuevo": "Estudio Contable Ficticio"
+     },
+     {
+      "campo": "dominio_vencimiento",
+      "anterior": null,
+      "nuevo": "2026-12-17"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     },
+     {
+      "campo": "proveedor_id",
+      "anterior": null,
+      "nuevo": "demo-0027"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:19:00.000Z",
+    "id": "demo-0032"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0033",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "dominio_nombre",
+      "anterior": null,
+      "nuevo": "*.estudio-ficticio.com.ar"
+     },
+     {
+      "campo": "dominio_renovacion",
+      "anterior": null,
+      "nuevo": "automatica"
+     },
+     {
+      "campo": "dominio_tipo",
+      "anterior": null,
+      "nuevo": "ssl"
+     },
+     {
+      "campo": "dominio_titular",
+      "anterior": null,
+      "nuevo": "Automático"
+     },
+     {
+      "campo": "dominio_vencimiento",
+      "anterior": null,
+      "nuevo": "2027-01-01"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:20:00.000Z",
+    "id": "demo-0034"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0035",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "dominio_nombre",
+      "anterior": null,
+      "nuevo": "correo.estudio-ficticio.com.ar"
+     },
+     {
+      "campo": "dominio_renovacion",
+      "anterior": null,
+      "nuevo": "automatica"
+     },
+     {
+      "campo": "dominio_tipo",
+      "anterior": null,
+      "nuevo": "correo"
+     },
+     {
+      "campo": "dominio_titular",
+      "anterior": null,
+      "nuevo": "Estudio Contable Ficticio"
+     },
+     {
+      "campo": "dominio_vencimiento",
+      "anterior": null,
+      "nuevo": "2027-06-15"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     },
+     {
+      "campo": "proveedor_id",
+      "anterior": null,
+      "nuevo": "demo-0029"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:21:00.000Z",
+    "id": "demo-0036"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0035",
+    "organizacion_id": "org-demo-1",
+    "revision": 2,
+    "accion": "cambio",
+    "cambios": [
+     {
+      "campo": "dominio_dns_delegado",
+      "anterior": null,
+      "nuevo": "DNS Ejemplo"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:22:00.000Z",
+    "id": "demo-0037"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0038",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "dominio_dns_delegado",
+      "anterior": null,
+      "nuevo": "DNS Ejemplo"
+     },
+     {
+      "campo": "dominio_nombre",
+      "anterior": null,
+      "nuevo": "ns1.estudio-ficticio.com.ar"
+     },
+     {
+      "campo": "dominio_tipo",
+      "anterior": null,
+      "nuevo": "dns"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-operario",
+    "creado_en": "2026-12-01T12:23:00.000Z",
+    "id": "demo-0039"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0040",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "dominio_nombre",
+      "anterior": null,
+      "nuevo": "web-vieja.estudio-ficticio.com.ar"
+     },
+     {
+      "campo": "dominio_notas",
+      "anterior": null,
+      "nuevo": "Hay que decidir si se migra o se da de baja."
+     },
+     {
+      "campo": "dominio_tipo",
+      "anterior": null,
+      "nuevo": "hosting"
+     },
+     {
+      "campo": "dominio_titular",
+      "anterior": null,
+      "nuevo": "Estudio Contable Ficticio"
+     },
+     {
+      "campo": "dominio_vencimiento",
+      "anterior": null,
+      "nuevo": "2026-11-22"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     },
+     {
+      "campo": "proveedor_id",
+      "anterior": null,
+      "nuevo": "demo-0029"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:24:00.000Z",
+    "id": "demo-0041"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0042",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "dominio_nombre",
+      "anterior": null,
+      "nuevo": "estudio-ficticio.net"
+     },
+     {
+      "campo": "dominio_tipo",
+      "anterior": null,
+      "nuevo": "dominio"
+     },
+     {
+      "campo": "dominio_titular",
+      "anterior": null,
+      "nuevo": "Estudio Contable Ficticio"
+     },
+     {
+      "campo": "dominio_vencimiento",
+      "anterior": null,
+      "nuevo": "2026-05-21"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:25:00.000Z",
+    "id": "demo-0043"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0042",
+    "organizacion_id": "org-demo-1",
+    "revision": 2,
+    "accion": "baja",
+    "cambios": [
+     {
+      "campo": "baja",
+      "anterior": null,
+      "nuevo": {
+       "en": "2026-12-04T10:00:00Z",
+       "por": "usr-demo-admin",
+       "motivo": "No se renovó."
+      }
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:26:00.000Z",
+    "id": "demo-0044"
+   },
+   {
+    "entidad": "dominios",
+    "entidad_id": "demo-0045",
+    "organizacion_id": "org-demo-2",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "dominio_nombre",
+      "anterior": null,
+      "nuevo": "panaderia-ejemplo.com.ar"
+     },
+     {
+      "campo": "dominio_tipo",
+      "anterior": null,
+      "nuevo": "dominio"
+     },
+     {
+      "campo": "dominio_vencimiento",
+      "anterior": null,
+      "nuevo": "2027-10-03"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-2"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:27:00.000Z",
+    "id": "demo-0046"
+   },
+   {
+    "entidad": "credenciales",
+    "entidad_id": "demo-0047",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "credencial_acceso",
+      "anterior": null,
+      "nuevo": "https://192.0.2.10"
+     },
+     {
+      "campo": "credencial_nombre",
+      "anterior": null,
+      "nuevo": "iDRAC SRV-01"
+     },
+     {
+      "campo": "credencial_notas",
+      "anterior": null,
+      "nuevo": "Solo desde la red de gestión (dato ficticio)."
+     },
+     {
+      "campo": "credencial_secreto_cambio",
+      "secreto": true
+     },
+     {
+      "campo": "credencial_tipo",
+      "anterior": null,
+      "nuevo": "consola"
+     },
+     {
+      "campo": "credencial_usuario",
+      "anterior": null,
+      "nuevo": "root"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:28:00.000Z",
+    "id": "demo-0048"
+   },
+   {
+    "entidad": "credenciales",
+    "entidad_id": "demo-0049",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "credencial_acceso",
+      "anterior": null,
+      "nuevo": "https://panel.registrador-ficticio.example"
+     },
+     {
+      "campo": "credencial_nombre",
+      "anterior": null,
+      "nuevo": "Panel del registrador"
+     },
+     {
+      "campo": "credencial_notas",
+      "anterior": null,
+      "nuevo": "Rotar la clave cada 180 días."
+     },
+     {
+      "campo": "credencial_secreto_cambio",
+      "secreto": true
+     },
+     {
+      "campo": "credencial_tipo",
+      "anterior": null,
+      "nuevo": "dominio"
+     },
+     {
+      "campo": "credencial_usuario",
+      "anterior": null,
+      "nuevo": "admin@estudio-ficticio.com.ar"
+     },
+     {
+      "campo": "credencial_vencimiento",
+      "anterior": null,
+      "nuevo": "2026-12-15"
+     },
+     {
+      "campo": "dominio_id",
+      "anterior": null,
+      "nuevo": "demo-0031"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:29:00.000Z",
+    "id": "demo-0050"
+   },
+   {
+    "entidad": "credenciales",
+    "entidad_id": "demo-0051",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "credencial_acceso",
+      "anterior": null,
+      "nuevo": "vpn.estudio-ficticio.com.ar"
+     },
+     {
+      "campo": "credencial_nombre",
+      "anterior": null,
+      "nuevo": "VPN Oficina"
+     },
+     {
+      "campo": "credencial_secreto_cambio",
+      "secreto": true
+     },
+     {
+      "campo": "credencial_tipo",
+      "anterior": null,
+      "nuevo": "vpn"
+     },
+     {
+      "campo": "credencial_usuario",
+      "anterior": null,
+      "nuevo": "vpn-admin"
+     },
+     {
+      "campo": "credencial_vencimiento",
+      "anterior": null,
+      "nuevo": "2027-04-06"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:30:00.000Z",
+    "id": "demo-0052"
+   },
+   {
+    "entidad": "credenciales",
+    "entidad_id": "demo-0053",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "credencial_nombre",
+      "anterior": null,
+      "nuevo": "Wi-Fi Oficina"
+     },
+     {
+      "campo": "credencial_secreto_cambio",
+      "secreto": true
+     },
+     {
+      "campo": "credencial_tipo",
+      "anterior": null,
+      "nuevo": "wifi"
+     },
+     {
+      "campo": "credencial_usuario",
+      "anterior": null,
+      "nuevo": "OFICINA-DEMO"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:31:00.000Z",
+    "id": "demo-0054"
+   },
+   {
+    "entidad": "credenciales",
+    "entidad_id": "demo-0053",
+    "organizacion_id": "org-demo-1",
+    "revision": 2,
+    "accion": "cambio",
+    "cambios": [
+     {
+      "campo": "credencial_secreto_cambio",
+      "secreto": true
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:32:00.000Z",
+    "id": "demo-0055"
+   },
+   {
+    "entidad": "credenciales",
+    "entidad_id": "demo-0056",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "credencial_acceso",
+      "anterior": null,
+      "nuevo": "https://192.0.2.1"
+     },
+     {
+      "campo": "credencial_nombre",
+      "anterior": null,
+      "nuevo": "Firewall de borde"
+     },
+     {
+      "campo": "credencial_secreto_cambio",
+      "secreto": true
+     },
+     {
+      "campo": "credencial_tipo",
+      "anterior": null,
+      "nuevo": "firewall"
+     },
+     {
+      "campo": "credencial_usuario",
+      "anterior": null,
+      "nuevo": "admin"
+     },
+     {
+      "campo": "credencial_vencimiento",
+      "anterior": null,
+      "nuevo": "2026-12-02"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:33:00.000Z",
+    "id": "demo-0057"
+   },
+   {
+    "entidad": "credenciales",
+    "entidad_id": "demo-0058",
+    "organizacion_id": "org-demo-1",
+    "revision": 1,
+    "accion": "alta",
+    "cambios": [
+     {
+      "campo": "credencial_nombre",
+      "anterior": null,
+      "nuevo": "VPN anterior"
+     },
+     {
+      "campo": "credencial_secreto_cambio",
+      "secreto": true
+     },
+     {
+      "campo": "credencial_tipo",
+      "anterior": null,
+      "nuevo": "vpn"
+     },
+     {
+      "campo": "credencial_usuario",
+      "anterior": null,
+      "nuevo": "vpn-viejo"
+     },
+     {
+      "campo": "organizacion_id",
+      "anterior": null,
+      "nuevo": "org-demo-1"
+     }
+    ],
+    "creado_por": "usr-demo-superadmin",
+    "creado_en": "2026-12-01T12:34:00.000Z",
+    "id": "demo-0059"
+   },
+   {
+    "entidad": "credenciales",
+    "entidad_id": "demo-0058",
+    "organizacion_id": "org-demo-1",
+    "revision": 2,
+    "accion": "baja",
+    "cambios": [
+     {
+      "campo": "baja",
+      "anterior": null,
+      "nuevo": {
+       "en": "2026-12-05T09:00:00Z",
+       "por": "usr-demo-admin",
+       "motivo": "Se cambió de proveedor de VPN."
+      }
+     }
+    ],
+    "creado_por": "usr-demo-admin",
+    "creado_en": "2026-12-01T12:35:00.000Z",
+    "id": "demo-0060"
    }
   ]
  }

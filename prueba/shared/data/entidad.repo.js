@@ -124,9 +124,12 @@ export function crearRepoEntidad({ almacen, modelo, grupo }) {
      * Crea o edita. Lanza ErrorValidacion con un mensaje por campo.
      * @param {Usuario} u
      * @param {Registro} valores Incluye `id` y `revision` al editar, y `organizacion_id`.
+     * @param {{ camposSecretos?: string[], extras?: Parameters<typeof guardarConHistorial>[3]['extras'] }} [opciones]
+     *   Para entidades con secreto (Credenciales): qué campos van al historial solo como
+     *   «cambió» y qué más se escribe en la misma transacción.
      * @returns {Promise<Registro>}
      */
-    async guardar(u, valores) {
+    async guardar(u, valores, opciones = {}) {
       const org = modelo.deOrganizacion ? (valores.organizacion_id ?? null) : null;
       if (modelo.deOrganizacion && !org) {
         throw new ErrorValidacion({ organizacion_id: 'Elegí la organización.' });
@@ -143,7 +146,10 @@ export function crearRepoEntidad({ almacen, modelo, grupo }) {
         referenciasValidas: await referenciasValidas(limpios, previo),
       });
       if (Object.keys(errores).length) throw new ErrorValidacion(errores);
-      const { actual } = await guardarConHistorial(almacen, col, limpios, { por: u.id });
+      const { actual } = await guardarConHistorial(almacen, col, limpios, {
+        por: u.id,
+        ...opciones,
+      });
       return actual;
     },
 
@@ -177,14 +183,16 @@ export function crearRepoEntidad({ almacen, modelo, grupo }) {
      * Borra el dato y deja en el historial quién, cuándo y qué se eliminó (no se recupera).
      * @param {Usuario} u
      * @param {string} id
-     * @param {{ confirmado: boolean, resumen: string }} op `resumen`: cómo se llamaba (p. ej. el producto).
+     * @param {{ confirmado: boolean, resumen: string, borrarTambien?: { col: Coleccion, id: string }[] }} op
+     *   `resumen`: cómo se llamaba (p. ej. el producto). `borrarTambien`: lo que se borra en la
+     *   misma transacción (el secreto de una credencial).
      */
-    async eliminar(u, id, { confirmado, resumen }) {
+    async eliminar(u, id, { confirmado, resumen, borrarTambien }) {
       const r = await almacen.obtener(col, id);
       if (!r) throw new Error('No existe.');
       exigir(u, 'eliminar', orgDe(r));
       if (!confirmado) throw new Error('Falta confirmar la eliminación.');
-      return eliminarConRegistro(almacen, col, id, { por: u.id, resumen });
+      return eliminarConRegistro(almacen, col, id, { por: u.id, resumen, borrarTambien });
     },
 
     /** @param {Usuario} u @param {string} id */

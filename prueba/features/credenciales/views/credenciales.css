@@ -1,0 +1,28 @@
+/* Credenciales: bloque «Secreto» de la ficha (oculto por defecto, Mostrar y Copiar). */
+.secreto__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+.secreto__valor {
+  flex: 1;
+  min-width: 12rem;
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-sm);
+  background: var(--color-superficie-baja);
+  font-family: var(--fuente-mono);
+  word-break: break-all;
+}
+.secreto__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+.secreto__estado {
+  margin: var(--esp-2) 0 0;
+  color: var(--color-texto-suave);
+}
+.secreto__estado:empty {
+  display: none;
+}

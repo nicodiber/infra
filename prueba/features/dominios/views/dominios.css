@@ -1,0 +1,17 @@
+/* Dominios y servicios: lista de credenciales vinculadas en la ficha (sin secretos). */
+.vinculos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--esp-2);
+}
+.vinculos a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  font-weight: 600;
+}
+.vinculos__detalle {
+  color: var(--color-texto-suave);
+}

@@ -22,7 +22,9 @@ const ACCION = {
 /**
  * Contenido del historial (se usa dentro del panel y en el catálogo).
  * @param {{ modelo: import('../../core/campos.js').ModeloEntidad, entradas: EntradaHistorial[],
- *   nombres?: Record<string, string>, nombresUsuario?: Record<string, string> }} op
+ *   nombres?: Record<string, string>, nombresUsuario?: Record<string, string>,
+ *   secretos?: Record<string, string> }} op `secretos`: campos fuera del modelo que se muestran
+ *   solo como «cambió», con su etiqueta (p. ej. el secreto de una credencial, SI01-A).
  */
 export function ListaHistorial(op) {
   if (op.entradas.length === 0) return h('p', null, 'Todavía no hay cambios registrados.');
@@ -47,11 +49,18 @@ export function ListaHistorial(op) {
           'ul',
           { class: 'historial__cambios' },
           e.cambios
-            .filter((c) => c.campo === 'baja' || buscarCampo(op.modelo, c.campo))
+            .filter(
+              (c) =>
+                c.campo === 'baja' || buscarCampo(op.modelo, c.campo) || op.secretos?.[c.campo],
+            )
             .filter((c) => e.accion !== 'alta' || (c.nuevo !== null && c.nuevo !== false))
             .map((c) => {
               const def = buscarCampo(op.modelo, c.campo);
-              const etiqueta = def?.etiqueta ?? (c.campo === 'baja' ? 'Baja' : c.campo);
+              const etiqueta =
+                def?.etiqueta ?? op.secretos?.[c.campo] ?? (c.campo === 'baja' ? 'Baja' : c.campo);
+              if (op.secretos?.[c.campo]) {
+                return h('li', null, `${etiqueta}: ${e.accion === 'alta' ? 'cargado' : 'cambió'}`);
+              }
               const texto = (/** @type {unknown} */ v) =>
                 def ? textoDeValor(def, v, { nombres: op.nombres }) : textoBaja(v);
               if (c.secreto) return h('li', null, `${etiqueta}: cambió`);

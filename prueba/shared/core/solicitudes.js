@@ -22,8 +22,11 @@ import { puede, permisosQueNoPuedeDar } from './permisos.js';
  * @property {string} solicitante_id
  * @property {string} organizacion_id
  * @property {Permiso[]} [solicitud_permisos] Para `acceso`.
- * @property {{ coleccion: string, id: string, nombre?: string }} [solicitud_objeto] Para `baja` y
- *   `credencial` (`nombre`: cómo se llamaba al pedirla, para mostrarla).
+ * @property {{ coleccion: string, id: string, nombre?: string, tipo?: string }} [solicitud_objeto]
+ *   Para `baja` y `credencial` (`nombre`: cómo se llamaba al pedirla, para mostrarla; `tipo`: el
+ *   tipo de la credencial, para el alcance «todas las de este tipo»).
+ * @property {'una' | 'tipo'} [solicitud_alcance] Solo en `credencial` aprobada: «solo esta» o
+ *   «todas las de este tipo» de la misma organización (CD03-A). Sin vencimiento.
  * @property {string | null} [solicitud_nota] Nota de quien resolvió.
  * @property {string} [solicitud_motivo]
  * @property {'pendiente' | 'aprobada' | 'rechazada'} solicitud_estado
@@ -98,4 +101,35 @@ export function resolverSolicitud(solicitud, aprobador, decision, { solicitante,
       usuario_permisos_quitados: quitados,
     },
   };
+}
+
+/**
+ * ¿Puede `usuario` mostrar o copiar el secreto de esta credencial? (CR01-B, CD03-A)
+ * Superadmin siempre; Admin con «ver credenciales» de Accesos; si no, solo con una solicitud
+ * «ver credencial» aprobada para esa credencial («solo esta») o para su tipo en la misma
+ * organización («todas las de este tipo»). Sin vencimiento (BA11-A).
+ * @param {UsuarioPermisos | null | undefined} usuario
+ * @param {Record<string, any>} credencial
+ * @param {Solicitud[]} solicitudes
+ * @returns {boolean}
+ */
+export function puedeRevelar(usuario, credencial, solicitudes) {
+  if (!usuario) return false;
+  const sobre = {
+    grupo: /** @type {const} */ ('accesos'),
+    organizacion_id: credencial.organizacion_id,
+  };
+  if (!puede(usuario, 'ver', sobre)) return false;
+  if (puede(usuario, 'verCredenciales', sobre)) return true;
+  return solicitudes.some(
+    (s) =>
+      s.solicitud_tipo === 'credencial' &&
+      s.solicitud_estado === 'aprobada' &&
+      s.solicitante_id === usuario.id &&
+      s.organizacion_id === credencial.organizacion_id &&
+      (s.solicitud_alcance === 'tipo'
+        ? Boolean(s.solicitud_objeto?.tipo) &&
+          s.solicitud_objeto?.tipo === credencial.credencial_tipo
+        : s.solicitud_objeto?.id === credencial.id),
+  );
 }

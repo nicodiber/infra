@@ -45,7 +45,13 @@ export const MODULOS_ORGANIZACION = [
   prox('equipos', 'Equipos', 'pc', 'equipos'),
   prox('impresoras', 'Impresoras', 'impresora', 'equipos'),
   prox('camaras', 'Cámaras y NVR', 'camara', 'equipos'),
-  prox('servicios', 'Dominios y servicios', 'dominio', 'licencias'),
+  {
+    id: 'dominios',
+    titulo: 'Dominios y servicios',
+    icono: 'dominio',
+    grupo: 'licencias',
+    disponible: true,
+  },
   {
     id: 'licencias',
     titulo: 'Licencias',
@@ -53,7 +59,13 @@ export const MODULOS_ORGANIZACION = [
     grupo: 'licencias',
     disponible: true,
   },
-  prox('credenciales', 'Credenciales', 'llave', 'accesos'),
+  {
+    id: 'credenciales',
+    titulo: 'Credenciales',
+    icono: 'llave',
+    grupo: 'accesos',
+    disponible: true,
+  },
   prox('configuraciones', 'Configuraciones', 'configuracion', 'equipos'),
 ];
 
@@ -89,6 +101,13 @@ export const MODULOS_GLOBAL = [
     disponible: true,
   },
   { id: 'licencias', titulo: 'Licencias', icono: 'verificado', grupo: null, disponible: true },
+  {
+    id: 'dominios',
+    titulo: 'Dominios y servicios',
+    icono: 'dominio',
+    grupo: null,
+    disponible: true,
+  },
   { id: 'solicitudes', titulo: 'Solicitudes', icono: 'bandeja', grupo: null, disponible: true },
   { id: 'usuarios', titulo: 'Usuarios', icono: 'usuarios', grupo: null, disponible: true },
   { id: 'catalogos', titulo: 'Catálogos', icono: 'cable', grupo: null, disponible: false },

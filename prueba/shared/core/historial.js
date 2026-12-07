@@ -73,10 +73,18 @@ function accionDe(anterior, actual) {
  * @param {Almacen} almacen
  * @param {Coleccion} col
  * @param {Registro} registro
- * @param {{ por: string, camposSecretos?: string[] }} opciones
+ * @param {{ por: string, camposSecretos?: string[],
+ *   extras?: (anterior: Registro | undefined, nuevo: Registro) => { col: Coleccion, registro: Registro }[] }} opciones
+ *   `extras`: más registros para la MISMA transacción (p. ej. el secreto de una credencial, que
+ *   vive aparte, D-014). Solo se escriben si el dato cambió.
  * @returns {Promise<{ actual: Registro, entrada: EntradaHistorial | null }>}
  */
-export async function guardarConHistorial(almacen, col, registro, { por, camposSecretos = [] }) {
+export async function guardarConHistorial(
+  almacen,
+  col,
+  registro,
+  { por, camposSecretos = [], extras: masEscrituras },
+) {
   // El dato y su entrada de historial se guardan en la misma transacción (D-018): o los dos o
   // ninguno. La comparación con lo guardado también se hace adentro, sobre lo último.
   const { actual, extras } = await almacen.guardar(
@@ -101,6 +109,7 @@ export async function guardarConHistorial(almacen, col, registro, { por, camposS
               creado_en: nuevo.actualizado_en,
             },
           },
+          ...(masEscrituras ? masEscrituras(anterior, nuevo) : []),
         ];
       },
     },
@@ -149,23 +158,29 @@ export async function reactivar(almacen, col, id, { por }) {
  * @param {Almacen} almacen
  * @param {Coleccion} col
  * @param {string} id
- * @param {{ por: string, resumen: string }} opciones
+ * @param {{ por: string, resumen: string, borrarTambien?: { col: Coleccion, id: string }[] }} opciones
+ *   `borrarTambien`: otros registros que se borran en la misma transacción.
  * @returns {Promise<EntradaHistorial>}
  */
-export async function eliminarConRegistro(almacen, col, id, { por, resumen }) {
-  const entrada = await almacen.eliminarCon(col, id, (anterior) => ({
-    col: 'historial',
-    registro: {
-      entidad: col,
-      entidad_id: id,
-      organizacion_id: anterior.organizacion_id ?? null,
-      revision: (anterior.revision ?? 0) + 1,
-      accion: 'eliminacion',
-      cambios: [],
-      resumen,
-      creado_por: por,
-    },
-  }));
+export async function eliminarConRegistro(almacen, col, id, { por, resumen, borrarTambien }) {
+  const entrada = await almacen.eliminarCon(
+    col,
+    id,
+    (anterior) => ({
+      col: 'historial',
+      registro: {
+        entidad: col,
+        entidad_id: id,
+        organizacion_id: anterior.organizacion_id ?? null,
+        revision: (anterior.revision ?? 0) + 1,
+        accion: 'eliminacion',
+        cambios: [],
+        resumen,
+        creado_por: por,
+      },
+    }),
+    borrarTambien,
+  );
   return /** @type {EntradaHistorial} */ (entrada);
 }
 

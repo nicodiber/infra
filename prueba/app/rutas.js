@@ -17,6 +17,12 @@ import { VistaAjustes } from '../features/ajustes/views/ajustes.view.js';
 import { VistaUsuarios } from '../features/usuarios/views/usuarios.view.js';
 import { VistaFormUsuario } from '../features/usuarios/views/usuarioForm.view.js';
 import { VistaSolicitudes } from '../features/solicitudes/views/solicitudes.view.js';
+import { VistaDominios } from '../features/dominios/views/dominios.view.js';
+import { VistaFichaDominio } from '../features/dominios/views/dominioFicha.view.js';
+import { VistaFormDominio } from '../features/dominios/views/dominioForm.view.js';
+import { VistaCredenciales } from '../features/credenciales/views/credenciales.view.js';
+import { VistaFichaCredencial } from '../features/credenciales/views/credencialFicha.view.js';
+import { VistaFormCredencial } from '../features/credenciales/views/credencialForm.view.js';
 
 /** @typedef {import('./contexto.js').ContextoVista} ContextoVista */
 /** @typedef {import('./router.js').Contexto} ContextoRouter */
@@ -84,6 +90,14 @@ export function crearRutas({ contexto, restablecerDemo }) {
     deOrg('/org/:org/proveedores/nuevo', 'proveedores', vistasProveedores.formulario),
     deOrg('/org/:org/proveedores/:id', 'proveedores', vistasProveedores.ficha),
     deOrg('/org/:org/proveedores/:id/editar', 'proveedores', vistasProveedores.formulario),
+    deOrg('/org/:org/dominios', 'dominios', VistaDominios),
+    deOrg('/org/:org/dominios/nuevo', 'dominios', VistaFormDominio),
+    deOrg('/org/:org/dominios/:id', 'dominios', VistaFichaDominio),
+    deOrg('/org/:org/dominios/:id/editar', 'dominios', VistaFormDominio),
+    deOrg('/org/:org/credenciales', 'credenciales', VistaCredenciales),
+    deOrg('/org/:org/credenciales/nueva', 'credenciales', VistaFormCredencial),
+    deOrg('/org/:org/credenciales/:id', 'credenciales', VistaFichaCredencial),
+    deOrg('/org/:org/credenciales/:id/editar', 'credenciales', VistaFormCredencial),
     deAdministracion('/org/:org/solicitudes', 'ver', VistaSolicitudes),
     deAdministracion('/org/:org/usuarios', 'gestionarUsuarios', VistaUsuarios),
     deAdministracion('/org/:org/usuarios/nuevo', 'gestionarUsuarios', VistaFormUsuario),
@@ -101,6 +115,10 @@ export function crearRutas({ contexto, restablecerDemo }) {
     deGlobal('/global/licencias/importar', VistaImportarLicencias),
     deGlobal('/global/licencias/:id', VistaFichaLicencia),
     deGlobal('/global/licencias/:id/editar', VistaFormLicencia),
+    deGlobal('/global/dominios', VistaDominios),
+    deGlobal('/global/dominios/nuevo', VistaFormDominio),
+    deGlobal('/global/dominios/:id', VistaFichaDominio),
+    deGlobal('/global/dominios/:id/editar', VistaFormDominio),
     deGlobal('/global/organizaciones', vistasOrganizaciones.listado),
     deGlobal('/global/organizaciones/nuevo', vistasOrganizaciones.formulario),
     deGlobal('/global/organizaciones/:id', vistasOrganizaciones.ficha),

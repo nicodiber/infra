@@ -4,6 +4,7 @@
  * Valida con `shared/core/validacion.js` y muestra el error junto al campo. Sabe si hay
  * cambios sin guardar (`sucio()`), para preguntar «¿Descartar los cambios?» (RS26-A).
  */
+import { pareceContrasena, AVISO_CONTRASENA } from '../../utils/contrasena.js';
 import { h } from '../../utils/h.js';
 import { Campo } from '../atoms/Campo.atom.js';
 import { Select } from '../atoms/Select.atom.js';
@@ -79,8 +80,20 @@ export function Formulario(op) {
       };
       const comun = { nombre: c.nombre, obligatorio: esObligatorio(c, valores), ...a };
       switch (c.tipo) {
-        case 'textoLargo':
-          return Campo({ ...comun, tipo: 'textarea', valor: v ?? '', alCambiar: cambiar });
+        case 'textoLargo': {
+          const area = Campo({ ...comun, tipo: 'textarea', valor: v ?? '', alCambiar: cambiar });
+          if (!c.avisarContrasena) return area;
+          // CR02-B: aviso (no bloquea) si parece que escribieron una contraseña.
+          const avisoClave = h(
+            'p',
+            { class: 'formulario__aviso-clave', role: 'status', hidden: !pareceContrasena(v) },
+            AVISO_CONTRASENA,
+          );
+          area.addEventListener('input', () => {
+            avisoClave.hidden = !pareceContrasena(/** @type {HTMLTextAreaElement} */ (area).value);
+          });
+          return h('div', null, area, avisoClave);
+        }
         case 'entero':
           return Campo({ ...comun, tipo: 'number', valor: v ?? '', alCambiar: cambiar });
         case 'fecha':

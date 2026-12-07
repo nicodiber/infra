@@ -54,7 +54,9 @@ export async function escribirDemo(almacen, paquete) {
   }
   await almacen.escribirCrudo('meta', {
     id: 'demo',
-    version_demo: paquete.version_demo,
+    // Nunca menos que la versión del código: un JSON viejo en la caché no provoca recargas
+    // en cada arranque (se carga una vez y queda).
+    version_demo: Math.max(Number(paquete.version_demo) || 0, VERSION_DEMO),
     cargado_el: paquete.generado_el,
   });
 }
@@ -65,14 +67,22 @@ export async function escribirDemo(almacen, paquete) {
  * @param {{ url: string, hoy: string }} op
  */
 export async function cargarDemo(almacen, { url, hoy }) {
-  const respuesta = await fetch(url);
+  // Sin caché: tras publicar, el paquete nuevo llega aunque el navegador tenga el viejo.
+  const respuesta = await fetch(url, { cache: 'no-cache' });
   if (!respuesta.ok)
     throw new Error(`No se pudieron leer los datos de ejemplo (${respuesta.status}).`);
   const paquete = /** @type {PaqueteDemo} */ (await respuesta.json());
   await escribirDemo(almacen, desplazarDemo(paquete, hoy));
 }
 
-/** ¿Ya se cargó la demo alguna vez? @param {Almacen} almacen */
+/**
+ * Versión del paquete de la demo. Subirla hace que se vuelva a cargar en los navegadores que
+ * tenían una anterior (2: dominios y credenciales, tanda 1.2).
+ */
+export const VERSION_DEMO = 2;
+
+/** ¿Ya se cargó esta versión de la demo? @param {Almacen} almacen */
 export async function demoCargada(almacen) {
-  return Boolean(await almacen.obtener('meta', 'demo'));
+  const meta = await almacen.obtener('meta', 'demo');
+  return Number(meta?.version_demo ?? 0) >= VERSION_DEMO;
 }

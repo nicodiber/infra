@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * Campos de Ajuste de vencimiento (MA45-A, AG04-A): cuántos días antes de vencer algo pasa a
- * «Por vencer», por tipo de vencimiento. En la ola 0 hay un solo tipo: licencia (30 días,
- * DU55-A). Los tipos nuevos (dominio, certificado…) se suman en la ola 1 con la agenda.
+ * «Por vencer», por tipo de vencimiento. Tipos: licencia (30 días, DU55-A) y, desde la tanda 1.2, dominio
+ * (todos los tipos de Dominios y servicios, DM91) y credencial (CR93).
  */
 
 /** @type {import('../../../shared/core/campos.js').ModeloEntidad} */
@@ -18,10 +18,14 @@ export const AJUSTE = {
       nombre: 'ajuste_tipo',
       etiqueta: 'Tipo de vencimiento',
       tipo: 'opcion',
-      descripcion: 'Qué vence. En la ola 0, solo «licencia».',
+      descripcion: 'Qué vence: licencia, dominio o servicio (tanda 1.2) y credencial (tanda 1.2).',
       seccion: 'Anticipación',
       obligatorio: true,
-      opciones: [{ valor: 'licencia', texto: 'Licencia' }],
+      opciones: [
+        { valor: 'licencia', texto: 'Licencia' },
+        { valor: 'dominio', texto: 'Dominio o servicio' },
+        { valor: 'credencial', texto: 'Credencial' },
+      ],
       listado: true,
     },
     {

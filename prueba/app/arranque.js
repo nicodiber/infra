@@ -19,6 +19,8 @@ import { crearRepoOrganizaciones } from '../features/organizaciones/services/org
 import { crearRepoAjustes } from '../features/ajustes/services/ajustes.repo.js';
 import { crearRepoUsuarios } from '../features/usuarios/services/usuarios.repo.js';
 import { crearRepoSolicitudes } from '../features/solicitudes/services/solicitudes.repo.js';
+import { crearRepoDominios } from '../features/dominios/services/dominios.repo.js';
+import { crearRepoCredenciales } from '../features/credenciales/services/credenciales.repo.js';
 import { crearMarco } from './marco.js';
 import { crearRouter, parsearHash } from './router.js';
 import { crearRutas } from './rutas.js';
@@ -51,6 +53,8 @@ async function arrancar() {
     organizaciones: crearRepoOrganizaciones(almacen),
     ajustes: crearRepoAjustes(almacen),
     usuarios: crearRepoUsuarios(almacen),
+    dominios: crearRepoDominios(almacen),
+    credenciales: crearRepoCredenciales(almacen),
     solicitudes: /** @type {any} */ (null),
   };
   repos.solicitudes = crearRepoSolicitudes(almacen, { usuarios: repos.usuarios });
@@ -140,6 +144,10 @@ async function arrancar() {
       if (puede(u, 'ver', { grupo: 'licencias', organizacion_id: id })) {
         org.licencias = (await repos.licencias.listar(u, { organizacion_id: id })).length;
         org.proveedores = (await repos.proveedores.listar(u, { organizacion_id: id })).length;
+        org.dominios = (await repos.dominios.listar(u, { organizacion_id: id })).length;
+      }
+      if (puede(u, 'ver', { grupo: 'accesos', organizacion_id: id })) {
+        org.credenciales = (await repos.credenciales.listar(u, { organizacion_id: id })).length;
       }
     }
     const pendientes = (await repos.solicitudes.listar(u)).filter(

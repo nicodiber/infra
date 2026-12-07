@@ -7,6 +7,8 @@
  */
 import { h } from '../../../shared/utils/h.js';
 import { Boton } from '../../../shared/ui/atoms/Boton.atom.js';
+import { Select } from '../../../shared/ui/atoms/Select.atom.js';
+import { CREDENCIAL } from '../../credenciales/model/credencial.campos.js';
 import { Campo } from '../../../shared/ui/atoms/Campo.atom.js';
 import { EtiquetaEstado } from '../../../shared/ui/atoms/EtiquetaEstado.atom.js';
 import { CampoConEtiqueta } from '../../../shared/ui/molecules/CampoConEtiqueta.molecule.js';
@@ -27,11 +29,23 @@ const ESTADO = /** @type {const} */ ({
   rechazada: { texto: 'Rechazada', estado: 'error' },
 });
 
+/** Nombre visible de un tipo de credencial. @param {string | undefined} tipo */
+function tipoCredencial(tipo) {
+  const def = CREDENCIAL.campos.find((c) => c.nombre === 'credencial_tipo');
+  return `«${def?.opciones?.find((o) => o.valor === tipo)?.texto ?? tipo ?? '—'}»`;
+}
+
 /** Qué se pidió, en palabras. @param {Solicitud & Record<string, any>} s */
 export function textoSolicitud(s) {
   if (s.solicitud_tipo === 'baja')
     return `Baja de «${s.solicitud_objeto?.nombre ?? s.solicitud_objeto?.id}»`;
-  if (s.solicitud_tipo === 'credencial') return 'Ver una credencial';
+  if (s.solicitud_tipo === 'credencial') {
+    const nombre = `Ver la credencial «${s.solicitud_objeto?.nombre ?? s.solicitud_objeto?.id}»`;
+    if (s.solicitud_estado !== 'aprobada') return nombre;
+    return s.solicitud_alcance === 'tipo'
+      ? `${nombre} y todas las de tipo ${tipoCredencial(s.solicitud_objeto?.tipo)}`
+      : `${nombre} (solo esta)`;
+  }
   const [grupo, nivel] = String(s.solicitud_permisos?.[0] ?? ':').split(':');
   const accion = nivel === 'cargar' ? 'Cargar en' : 'Ver';
   return `${accion} «${NOMBRES_GRUPO[/** @type {Grupo} */ (grupo)] ?? grupo}»`;
@@ -58,6 +72,30 @@ export async function VistaSolicitudes(ctx) {
     const resolver = (/** @type {'aprobada' | 'rechazada'} */ decision) => async () => {
       if (resolviendo) return; // un doble clic no resuelve dos veces
       const nota = /** @type {HTMLTextAreaElement} */ (Campo({ nombre: 'nota', tipo: 'textarea' }));
+      // Credencial: al aprobar se elige el alcance, «solo esta» o «todas las de este tipo» (CD03-A).
+      let alcance = /** @type {'una' | 'tipo'} */ ('una');
+      const elegirAlcance =
+        decision === 'aprobada' && s.solicitud_tipo === 'credencial'
+          ? CampoConEtiqueta({
+              etiqueta: 'Qué habilitás (no vence)',
+              control: (a) =>
+                Select({
+                  ...a,
+                  nombre: 'alcance',
+                  valor: 'una',
+                  opciones: [
+                    { valor: 'una', texto: 'Solo esta credencial' },
+                    {
+                      valor: 'tipo',
+                      texto: `Todas las de tipo ${tipoCredencial(s.solicitud_objeto?.tipo)} de la organización`,
+                    },
+                  ],
+                  alCambiar: (v) => {
+                    alcance = v === 'tipo' ? 'tipo' : 'una';
+                  },
+                }),
+            })
+          : null;
       const confirmado = await new Promise((listo) => {
         const modal = abrirModal({
           titulo: decision === 'aprobada' ? 'Aprobar solicitud' : 'Rechazar solicitud',
@@ -65,6 +103,7 @@ export async function VistaSolicitudes(ctx) {
             'div',
             null,
             h('p', null, textoSolicitud(s), ' · pedida por ', nombre(s.solicitante_id)),
+            elegirAlcance,
             CampoConEtiqueta({
               etiqueta: 'Nota para quien pidió (opcional)',
               control: (a) => Object.assign(nota, { id: a.id }),
@@ -97,6 +136,7 @@ export async function VistaSolicitudes(ctx) {
         await ctx.repos.solicitudes.resolver(usuario, String(s.id), decision, {
           en: new Date().toISOString(),
           nota: nota.value,
+          alcance,
         });
         ctx.registrar(`solicitud_${decision}`, { tipo: s.solicitud_tipo });
       } catch (e) {
@@ -176,7 +216,8 @@ export async function VistaSolicitudes(ctx) {
       : null;
   return Listado({
     titulo: 'Solicitudes y control de acceso',
-    descripcion: 'Pedidos de acceso a un grupo y de baja. Lo aprobado no vence.',
+    descripcion:
+      'Pedidos de acceso a un grupo, de baja y para ver una credencial. Lo aprobado no vence.',
     acciones: pedir ? [pedir] : [],
     filtros: [PestanasAcceso(ctx, 'solicitudes', { pendientes: pendientes.length, usuarios })],
     contenido: h(

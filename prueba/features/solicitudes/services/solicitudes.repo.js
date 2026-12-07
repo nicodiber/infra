@@ -10,7 +10,11 @@
  * - Quien pidió ve sus solicitudes y cómo se resolvieron.
  */
 import { puede, GRUPOS } from '../../../shared/core/permisos.js';
-import { puedeResolver, resolverSolicitud } from '../../../shared/core/solicitudes.js';
+import {
+  puedeResolver,
+  resolverSolicitud,
+  puedeRevelar,
+} from '../../../shared/core/solicitudes.js';
 import { guardarConHistorial, darDeBaja } from '../../../shared/core/historial.js';
 import { ErrorPermiso, ErrorValidacion } from '../../../shared/data/entidad.repo.js';
 
@@ -24,7 +28,15 @@ import { ErrorPermiso, ErrorValidacion } from '../../../shared/data/entidad.repo
 export const BAJA_PEDIBLE = /** @type {Record<string, Grupo>} */ ({
   licencias: 'licencias',
   proveedores: 'licencias',
+  dominios: 'licencias',
+  credenciales: 'accesos',
 });
+
+/** Nombre visible de un dato, para mostrar la solicitud. @param {Record<string, any>} r */
+const nombreDe = (r) =>
+  String(
+    r.licencia_producto ?? r.proveedor_nombre ?? r.dominio_nombre ?? r.credencial_nombre ?? r.id,
+  );
 
 /**
  * @param {import('../../../shared/data/almacen.js').Almacen} almacen
@@ -95,7 +107,38 @@ export function crearRepoSolicitudes(almacen, { usuarios }) {
         solicitud_objeto: {
           coleccion,
           id,
-          nombre: String(r.licencia_producto ?? r.proveedor_nombre ?? id),
+          nombre: nombreDe(r),
+        },
+        solicitud_motivo: motivo,
+        en,
+      });
+    },
+
+    /**
+     * «Pedir ver» una credencial (CD03-A): la pide quien la ve en el listado pero no puede
+     * mostrar el secreto (Operario, o Admin sin «ver credenciales»).
+     * @param {UsuarioPermisos} u
+     * @param {{ id: string, motivo?: string, en: string }} op
+     */
+    async pedirCredencial(u, { id, motivo, en }) {
+      const c = await almacen.obtener('credenciales', id);
+      if (!c || c.baja) throw new Error('La credencial no existe o está dada de baja.');
+      if (!puede(u, 'ver', { grupo: 'accesos', organizacion_id: c.organizacion_id })) {
+        throw new ErrorPermiso('No tenés acceso a esta credencial.');
+      }
+      if (!u.organizacion_id || u.organizacion_id !== c.organizacion_id) {
+        throw new ErrorPermiso('Solo la pide un usuario de esa organización.');
+      }
+      if (puedeRevelar(u, c, await todas())) {
+        throw new ErrorValidacion({ grupo: 'Ya podés ver esta credencial.' });
+      }
+      return this._crear(u, {
+        solicitud_tipo: 'credencial',
+        solicitud_objeto: {
+          coleccion: 'credenciales',
+          id,
+          nombre: nombreDe(c),
+          tipo: String(c.credencial_tipo ?? ''),
         },
         solicitud_motivo: motivo,
         en,
@@ -146,9 +189,10 @@ export function crearRepoSolicitudes(almacen, { usuarios }) {
      * @param {UsuarioPermisos} u
      * @param {string} id
      * @param {'aprobada' | 'rechazada'} decision
-     * @param {{ en: string, nota?: string }} op
+     * @param {{ en: string, nota?: string, alcance?: 'una' | 'tipo' }} op `alcance`: solo para
+     *   aprobar una credencial: «solo esta» (predeterminado) o «todas las de este tipo» (CD03-A).
      */
-    async resolver(u, id, decision, { en, nota }) {
+    async resolver(u, id, decision, { en, nota, alcance }) {
       const s = /** @type {Solicitud | undefined} */ (await almacen.obtener('solicitudes', id));
       if (!s) throw new Error('No existe la solicitud.');
       const solicitante = (await usuarios.todosParaSesion()).find((x) => x.id === s.solicitante_id);
@@ -160,7 +204,13 @@ export function crearRepoSolicitudes(almacen, { usuarios }) {
       const { actual } = await guardarConHistorial(
         almacen,
         'solicitudes',
-        { ...r.solicitud, solicitud_nota: String(nota ?? '').trim() || null },
+        {
+          ...r.solicitud,
+          solicitud_nota: String(nota ?? '').trim() || null,
+          ...(decision === 'aprobada' && s.solicitud_tipo === 'credencial'
+            ? { solicitud_alcance: alcance === 'tipo' ? 'tipo' : 'una' }
+            : {}),
+        },
         { por: u.id },
       );
       if (decision === 'aprobada' && s.solicitud_tipo === 'acceso') {

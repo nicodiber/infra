@@ -54,6 +54,14 @@
   background: var(--color-error-contenedor);
   color: var(--color-error-texto);
 }
+.formulario__aviso-clave {
+  margin-top: var(--esp-2);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-sm);
+  background: var(--color-aviso-contenedor);
+  color: var(--color-aviso-texto);
+  font: var(--texto-etiqueta-lg);
+}
 .formulario__acciones {
   display: flex;
   flex-wrap: wrap;

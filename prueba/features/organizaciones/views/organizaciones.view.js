@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Organizaciones (solo superadmin): es el INICIO del Superadmin, según la pantalla de Stitch
- * orgs_organizaciones_superadmin. Tarjetas de acceso a Licencias (globales) y a Catálogos
+ * orgs_organizaciones_superadmin. Tarjetas de acceso a Licencias y a Dominios y servicios (globales) y a Catálogos
  * (F-073 a F-075, «Próximamente»), que salieron del sidebar (prueba de la v0.13.0), y el listado
  * con licencias, proveedores y vencimientos. El clic en una organización abre su Inicio; la
  * ficha queda en el enlace «Ficha» de cada fila.
@@ -29,8 +29,9 @@ function celdaVencimientos(f) {
   return EtiquetaEstado({ texto: 'Al día', estado: 'exito' });
 }
 
-/** Licencias de todas las organizaciones, contadas al armar las filas (tarjeta «Licencias»). */
+/** Licencias y dominios de todas las organizaciones, contados al armar las filas (tarjetas). */
 let totalLicencias = 0;
+let totalDominios = 0;
 
 const base = crearVistasEntidad({
   modelo: ORGANIZACION,
@@ -64,6 +65,7 @@ const base = crearVistasEntidad({
   completarFilas: async (ctx, filas) => {
     const lics = await ctx.repos.licencias.listar(ctx.usuario);
     totalLicencias = lics.length;
+    totalDominios = (await ctx.repos.dominios.listar(ctx.usuario)).length;
     const provs = await ctx.repos.proveedores.listar(ctx.usuario);
     const anticipacion = await ctx.repos.ajustes.anticipacion('licencia');
     return filas.map((f) => {
@@ -87,8 +89,9 @@ const base = crearVistasEntidad({
  * Tarjetas de acceso a lo global: Licencias de todas las organizaciones y Catálogos (F-073 a
  * F-075, todavía «Próximamente»).
  * @param {number} licencias Cantidad de licencias, para mostrarla en la tarjeta.
+ * @param {number} dominios Cantidad de dominios y servicios.
  */
-function SeccionAccesos(licencias) {
+function SeccionAccesos(licencias, dominios) {
   return h(
     'section',
     { class: 'accesos accesos--arriba', 'aria-label': 'Accesos globales' },
@@ -109,6 +112,22 @@ function SeccionAccesos(licencias) {
             h('span', { class: 'acceso__detalle' }, 'Las de todas las organizaciones.'),
           ),
           h('span', { class: 'acceso__marca' }, String(licencias)),
+        ),
+      ),
+      h(
+        'li',
+        null,
+        h(
+          'a',
+          { class: 'acceso acceso--enlace', href: '#/global/dominios' },
+          Icono('dominio', { tamano: 24 }),
+          h(
+            'div',
+            null,
+            h('strong', null, 'Dominios y servicios'),
+            h('span', { class: 'acceso__detalle' }, 'Dominios, DNS, SSL y correo de todas.'),
+          ),
+          h('span', { class: 'acceso__marca' }, String(dominios)),
         ),
       ),
       h(
@@ -139,8 +158,8 @@ export const vistasOrganizaciones = {
     const licencias = totalLicencias; // lo dejó `completarFilas`: no se vuelve a leer
     // Las tarjetas van entre el encabezado y la tabla.
     const encabezado = nodo.firstElementChild;
-    if (encabezado) encabezado.after(SeccionAccesos(licencias));
-    else nodo.prepend(SeccionAccesos(licencias));
+    if (encabezado) encabezado.after(SeccionAccesos(licencias, totalDominios));
+    else nodo.prepend(SeccionAccesos(licencias, totalDominios));
     return nodo;
   },
 };

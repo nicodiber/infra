@@ -56,3 +56,17 @@ export function formatearFecha(iso) {
   const hora = `${String(f.getHours()).padStart(2, '0')}:${String(f.getMinutes()).padStart(2, '0')}`;
   return `${formatearFecha(hoyISO(f))} ${hora}`;
 }
+
+/**
+ * Días de `desde` a `hasta` (fechas ISO `AAAA-MM-DD`); negativo si `hasta` ya pasó.
+ * @param {string} desde
+ * @param {string} hasta
+ * @returns {number}
+ */
+export function diasHasta(desde, hasta) {
+  const utc = (/** @type {string} */ iso) => {
+    const [a, m, d] = iso.split('-').map(Number);
+    return Date.UTC(a, m - 1, d);
+  };
+  return Math.round((utc(hasta) - utc(desde)) / 86400000);
+}

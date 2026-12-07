@@ -22,10 +22,14 @@ export const COLECCIONES = /** @type {const} */ ([
   'usuarios',
   'plantillas',
   'solicitudes',
+  'dominios',
+  'credenciales',
+  'secretos',
+  'accesos',
   'historial',
   'meta',
 ]);
-export const VERSION_ESQUEMA = 2; // 2: solicitudes (tanda 1.1, parte B)
+export const VERSION_ESQUEMA = 3; // 2: solicitudes (tanda 1.1, parte B); 3: dominios, credenciales, secretos y accesos (tanda 1.2)
 // No usar 'infradoc': es la base de la v0.10, que vive en el mismo sitio (/infra/v0.10/) con otra
 // versión de esquema; compartirla rompería las dos.
 const NOMBRE_BASE = 'infradoc-app';
@@ -65,8 +69,10 @@ const NOMBRE_BASE = 'infradoc-app';
 
 /**
  * @typedef {{ col: string, registro: Registro }} Escritura1
- * @typedef {{ principal: Registro, extras: Escritura1[], borrar?: true }} Escritura
+ * @typedef {{ principal: Registro, extras: Escritura1[], borrar?: true,
+ *   borrarTambien?: { col: string, id: string }[] }} Escritura
  *   `borrar`: en vez de escribir `principal`, lo borra (eliminación definitiva con registro).
+ *   `borrarTambien`: otros registros que se borran en la MISMA transacción (p. ej. el secreto).
  * @typedef {(anterior: Registro | undefined) => Escritura | null} Construir
  */
 
@@ -204,9 +210,11 @@ export function crearAlmacen({
      * @param {Coleccion} col
      * @param {string} id
      * @param {(anterior: Registro) => Escritura1} registrar
+     * @param {{ col: Coleccion, id: string }[]} [borrarTambien] Otros registros que se borran
+     *   en la misma transacción (el secreto de una credencial, D-014).
      * @returns {Promise<Registro>} El registro guardado (p. ej. la entrada de historial).
      */
-    async eliminarCon(col, id, registrar) {
+    async eliminarCon(col, id, registrar, borrarTambien = []) {
       const momento = ahora();
       const res = await motor.actualizar(col, id, (anterior) => {
         if (!anterior) throw new Error(`No existe ${col}/${id}.`);
@@ -214,6 +222,7 @@ export function crearAlmacen({
         return {
           principal: anterior,
           borrar: true,
+          borrarTambien,
           extras: [{ col: e.col, registro: { ...e.registro, id: nuevoId(), creado_en: momento } }],
         };
       });
@@ -278,6 +287,7 @@ export function motorMemoria() {
       else tabla(col).set(String(res.principal.id), structuredClone(res.principal));
       for (const e of res.extras)
         tabla(e.col).set(String(e.registro.id), structuredClone(e.registro));
+      for (const b of res.borrarTambien ?? []) tabla(b.col).delete(b.id);
       return structuredClone(res);
     },
   };
@@ -380,6 +390,7 @@ export function motorIndexedDB(nombreBase = NOMBRE_BASE) {
         if (res.borrar) tx.objectStore(col).delete(String(res.principal.id));
         else tx.objectStore(col).put(res.principal);
         for (const e of res.extras) tx.objectStore(e.col).put(e.registro);
+        for (const b of res.borrarTambien ?? []) tx.objectStore(b.col).delete(b.id);
       };
       if (id) {
         const pedido = tx.objectStore(col).get(id);

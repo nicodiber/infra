@@ -27,6 +27,7 @@ export const ORGANIZACION = {
       descripcion: 'Notas libres (sin contraseñas, CR02-B).',
       seccion: 'Datos',
       max: 2000,
+      avisarContrasena: true,
       alPie: true,
     },
   ],

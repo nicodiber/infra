@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Diálogos «Pedir acceso» (RS22) y «Pedir baja» (RL06-B): crean una solicitud que aprueba un
+ * Diálogos «Pedir acceso» (RS22), «Pedir baja» (RL06-B) y «Pedir ver» una credencial (CD03-A): crean una solicitud que aprueba un
  * Admin de la organización o un Superadmin. Un doble clic no manda dos pedidos.
  */
 import { h } from '../../../shared/utils/h.js';
@@ -137,6 +137,64 @@ export function pedirBaja(ctx, dato) {
               en: new Date().toISOString(),
             });
             ctx.registrar('solicitud_baja');
+            modal.cerrar();
+            await ctx.alCambiarDatos();
+            await ctx.redibujar();
+          } catch (e) {
+            const err = /** @type {any} */ (e);
+            error.textContent = err.errores
+              ? Object.values(err.errores).join(' ')
+              : String(err.message ?? err);
+            error.hidden = false;
+          } finally {
+            enviando = false;
+          }
+        },
+      }),
+    ],
+  });
+}
+
+/**
+ * Diálogo «Pedir ver» una credencial (CD03-A): motivo opcional. Lo aprueba un Admin con «ver
+ * credenciales» o un Superadmin, eligiendo «solo esta» o «todas las de este tipo».
+ * @param {ContextoVista} ctx @param {{ id: string, nombre: string }} dato
+ */
+export function pedirVerCredencial(ctx, dato) {
+  const motivo = /** @type {HTMLTextAreaElement} */ (Campo({ nombre: 'motivo', tipo: 'textarea' }));
+  const error = h('p', { class: 'campo-error', role: 'alert', hidden: true });
+  let enviando = false;
+  const modal = abrirModal({
+    titulo: `Pedir ver · ${dato.nombre}`,
+    contenido: h(
+      'div',
+      null,
+      h(
+        'p',
+        null,
+        'La aprueba un Admin con permiso para ver credenciales o un Superadmin. Si la aprueban, no vence. Vas a ver la resolución en Solicitudes.',
+      ),
+      CampoConEtiqueta({
+        etiqueta: 'Para qué la necesitás (opcional)',
+        control: (a) => Object.assign(motivo, { id: a.id }),
+      }),
+      error,
+    ),
+    acciones: [
+      Boton({ texto: 'Cancelar', variante: 'texto', alHacerClic: () => modal.cerrar() }),
+      Boton({
+        texto: 'Enviar pedido',
+        variante: 'primario',
+        alHacerClic: async () => {
+          if (enviando) return;
+          enviando = true;
+          try {
+            await ctx.repos.solicitudes.pedirCredencial(ctx.usuario, {
+              id: dato.id,
+              motivo: motivo.value,
+              en: new Date().toISOString(),
+            });
+            ctx.registrar('solicitud_credencial');
             modal.cerrar();
             await ctx.alCambiarDatos();
             await ctx.redibujar();

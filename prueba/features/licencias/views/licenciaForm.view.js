@@ -145,7 +145,7 @@ export async function VistaFormLicencia(ctx) {
  * @param {string} orgId
  * @returns {Promise<{ valor: string, texto: string } | null>}
  */
-function crearProveedor(ctx, orgId) {
+export function crearProveedor(ctx, orgId) {
   return new Promise((resolver) => {
     /** @type {{ valor: string, texto: string } | null} */
     let creado = null;

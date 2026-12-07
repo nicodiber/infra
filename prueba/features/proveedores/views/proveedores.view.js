@@ -37,28 +37,18 @@ export const vistasProveedores = crearVistasEntidad({
     }));
   },
   extraFicha: async (ctx, r) => {
-    const lics = await ctx.repos.proveedores.licenciasQueLoUsan(String(r.id));
+    const usos = await ctx.repos.proveedores.datosQueLoUsan(String(r.id));
     return h(
       'section',
       { class: 'ficha__bloque', style: 'margin-top: var(--esp-4); max-width: 960px' },
-      h('h2', null, `Licencias de este proveedor (${lics.length})`),
-      lics.length
+      h('h2', null, `Lo usan (${usos.length})`),
+      usos.length
         ? h(
             'ul',
             null,
-            lics.map((l) =>
-              h(
-                'li',
-                null,
-                h(
-                  'a',
-                  { href: `#/org/${l.organizacion_id}/licencias/${l.id}` },
-                  l.licencia_producto,
-                ),
-              ),
-            ),
+            usos.map((x) => h('li', null, h('a', { href: `#${x.ruta}` }, x.nombre))),
           )
-        : h('p', null, 'Ninguna licencia usa este proveedor.'),
+        : h('p', null, 'Ninguna licencia ni servicio usa este proveedor.'),
     );
   },
   darDeBaja: (ctx, r) => darDeBajaProveedor(ctx, r),
@@ -69,7 +59,7 @@ export const vistasProveedores = crearVistasEntidad({
  * @param {Record<string, any>} r
  */
 async function darDeBajaProveedor(ctx, r) {
-  const afectadas = await ctx.repos.proveedores.licenciasQueLoUsan(String(r.id));
+  const afectadas = await ctx.repos.proveedores.datosQueLoUsan(String(r.id));
   const otros = (
     await ctx.repos.proveedores.listar(ctx.usuario, { organizacion_id: ctx.organizacion?.id })
   ).filter((p) => p.id !== r.id);
@@ -84,14 +74,14 @@ async function darDeBajaProveedor(ctx, r) {
     ),
     afectadas.length
       ? [
-          h('p', null, h('strong', null, `Lo usan ${afectadas.length} licencia(s):`)),
+          h('p', null, h('strong', null, `Lo usan ${afectadas.length} licencia(s) o servicio(s):`)),
           h(
             'ul',
             null,
-            afectadas.map((l) => h('li', null, l.licencia_producto)),
+            afectadas.map((x) => h('li', null, x.nombre)),
           ),
           CampoConEtiqueta({
-            etiqueta: '¿Qué hacemos con esas licencias?',
+            etiqueta: '¿Qué hacemos con esos datos?',
             control: (a) =>
               Select({
                 nombre: 'destino',
@@ -107,7 +97,7 @@ async function darDeBajaProveedor(ctx, r) {
               }),
           }),
         ]
-      : h('p', null, 'Ninguna licencia lo usa.'),
+      : h('p', null, 'Ninguna licencia ni servicio lo usa.'),
   );
   const modal = abrirModal({
     titulo: '¿Dar de baja este proveedor?',

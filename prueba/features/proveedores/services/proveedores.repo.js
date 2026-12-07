@@ -22,6 +22,31 @@ export function crearRepoProveedores(almacen) {
       return (await almacen.listar('licencias')).filter((l) => l.proveedor_id === id);
     },
     /**
+     * Todo lo vigente que usa este proveedor: licencias y dominios y servicios (tanda 1.2), con
+     * el nombre para mostrar y la ruta de su ficha.
+     * @param {string} id
+     * @returns {Promise<{ col: 'licencias' | 'dominios', registro: Record<string, any>, nombre: string, ruta: string }[]>}
+     */
+    async datosQueLoUsan(id) {
+      const ruta = (/** @type {Record<string, any>} */ r, /** @type {string} */ m) =>
+        `/org/${encodeURIComponent(String(r.organizacion_id))}/${m}/${encodeURIComponent(String(r.id))}`;
+      const lics = (await this.licenciasQueLoUsan(id)).map((r) => ({
+        col: /** @type {const} */ ('licencias'),
+        registro: r,
+        nombre: `Licencia «${r.licencia_producto}»`,
+        ruta: ruta(r, 'licencias'),
+      }));
+      const doms = (await almacen.listar('dominios'))
+        .filter((d) => d.proveedor_id === id)
+        .map((r) => ({
+          col: /** @type {const} */ ('dominios'),
+          registro: r,
+          nombre: `Servicio «${r.dominio_nombre}»`,
+          ruta: ruta(r, 'dominios'),
+        }));
+      return [...lics, ...doms];
+    },
+    /**
      * Da de baja el proveedor. Antes mueve sus licencias a `destino` o las desvincula (null).
      * @param {Usuario} u
      * @param {string} id
@@ -37,14 +62,14 @@ export function crearRepoProveedores(almacen) {
           throw new Error('El proveedor elegido no está disponible.');
         }
       }
-      const afectadas = await this.licenciasQueLoUsan(id);
+      const afectadas = await this.datosQueLoUsan(id);
       // darDeBaja controla el permiso antes de tocar nada.
       const resultado = await base.darDeBaja(u, id, op);
-      for (const l of afectadas) {
+      for (const a of afectadas) {
         await guardarConHistorial(
           almacen,
-          'licencias',
-          { ...l, proveedor_id: op.destino },
+          a.col,
+          { ...a.registro, proveedor_id: op.destino },
           { por: u.id },
         );
       }

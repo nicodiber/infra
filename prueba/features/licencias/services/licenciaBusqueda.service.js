@@ -3,11 +3,9 @@
  * Búsqueda básica de licencias (MA44-B, RF-LIC-018): por producto y por nombre del proveedor,
  * sin distinguir mayúsculas ni tildes. La búsqueda global completa llega en la ola 1.
  */
+import { normalizarTexto } from '../../../shared/utils/busqueda.js';
 
-/** @param {string} texto */
-export function normalizarTexto(texto) {
-  return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-}
+export { normalizarTexto };
 
 /**
  * @param {Record<string, any>[]} licencias

@@ -71,7 +71,7 @@ export const NIVELES = ['ver', 'cargar', 'verCredenciales'];
 
 /**
  * @typedef {'ver' | 'cargar' | 'darBaja' | 'reactivar' | 'eliminar' | 'verCredenciales' | 'verGlobal'
- *   | 'gestionarUsuarios' | 'aprobarAdmin'} Accion
+ *   | 'gestionarUsuarios' | 'aprobarAdmin' | 'verRegistroAccesos'} Accion
  */
 
 /**
@@ -157,7 +157,9 @@ export function puede(usuario, accion, sobre = {}, plantillas = PLANTILLAS_INICI
   // Lo que actúa sobre datos o usuarios de una organización exige saber cuál es: sin
   // organización no se asume la propia.
   if (ACCIONES_CON_ORGANIZACION.has(accion) && !sobre.organizacion_id) return false;
-  if (accion === 'verGlobal' || accion === 'eliminar' || accion === 'aprobarAdmin') return false;
+  // Solo el superadmin: Global, eliminar, aprobar admins y el registro de accesos (AD65-C).
+  if (['verGlobal', 'eliminar', 'aprobarAdmin', 'verRegistroAccesos'].includes(accion))
+    return false;
 
   const grupo = sobre.grupo ?? null;
   const tiene = (/** @type {Nivel} */ nivel) =>

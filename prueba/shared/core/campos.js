@@ -29,6 +29,8 @@ import { formatearFecha } from '../utils/fechas.js';
  * @property {boolean} [mono] Monoespaciada.
  * @property {string} [ayuda] Texto de ayuda del formulario.
  * @property {any} [porDefecto] Valor inicial al crear.
+ * @property {boolean} [avisarContrasena] Texto libre: el formulario avisa si parece tener una
+ *   contraseña (CR02-B). No bloquea el guardado.
  */
 
 /**
