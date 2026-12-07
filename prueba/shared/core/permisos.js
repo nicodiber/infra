@@ -8,7 +8,7 @@
  * - Tres roles: superadmin (todo), admin (su organización, total), operario (parcial).
  * - Permisos por GRUPO, con tres niveles: `ver`, `cargar` (crear y editar, nunca dar de baja)
  *   y `verCredenciales`. Se escriben `grupo:nivel`, p. ej. `red:cargar`.
- * - Plantillas = paquetes de permisos extra (Técnico de campo, Ayudante…) que se asignan a un
+ * - Plantillas = paquetes de permisos extra (Técnico de campo, Solo consulta) que se asignan a un
  *   usuario, más un ajuste manual: sumar o quitar permisos sueltos.
  * - Los permisos extra no vencen (BA11-A).
  */
@@ -75,7 +75,8 @@ export const NIVELES = ['ver', 'cargar', 'verCredenciales'];
  */
 
 /**
- * Plantillas iniciales, confirmadas (PL64-A) con los grupos de MG82-A. Son datos: se pueden editar.
+ * Plantillas iniciales, confirmadas (PL64-A) con los grupos de MG82-A; «Ayudante» se eliminó
+ * (PL89-A, migración 2). Son datos: se pueden editar.
  * @type {Plantilla[]}
  */
 export const PLANTILLAS_INICIALES = [
@@ -90,19 +91,6 @@ export const PLANTILLAS_INICIALES = [
       'conocimiento:cargar',
       'personas:ver',
       'licencias:ver',
-    ],
-  },
-  {
-    id: 'plantilla-ayudante',
-    plantilla_nombre: 'Ayudante',
-    plantilla_descripcion: 'Ve todo menos Accesos; se le suma «cargar» en el grupo que ayude.',
-    plantilla_permisos: [
-      'ubicacion:ver',
-      'red:ver',
-      'equipos:ver',
-      'personas:ver',
-      'licencias:ver',
-      'conocimiento:ver',
     ],
   },
   {
@@ -212,6 +200,22 @@ export function altaDeUsuario(creador, nuevo) {
   if (nuevo.rol === 'operario') return 'si';
   if (nuevo.rol === 'admin') return 'pendiente';
   return 'no';
+}
+
+/**
+ * Organizaciones en las que `creador` puede crear o editar usuarios: todas para el
+ * Superadmin; para el Admin, solo la suya (prueba de la v0.13.0). El formulario la deja fija y
+ * `altaDeUsuario` lo vuelve a controlar al guardar.
+ * @template {{ id?: unknown }} T
+ * @param {UsuarioPermisos | null | undefined} creador
+ * @param {T[]} organizaciones
+ * @returns {T[]}
+ */
+export function organizacionesParaUsuarios(creador, organizaciones) {
+  if (!creador || creador.usuario_estado !== 'activo') return [];
+  if (creador.usuario_rol === 'superadmin') return organizaciones;
+  if (creador.usuario_rol !== 'admin') return [];
+  return organizaciones.filter((o) => o.id === creador.organizacion_id);
 }
 
 /**

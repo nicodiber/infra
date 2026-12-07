@@ -27,7 +27,9 @@ import { AvisoSinConexion } from './AvisoSinConexion.js';
  * @property {(m: ModuloMenu) => EstadoModulo} estadoDe
  * @property {ModuloMenu[]} [administracion] Abajo: Solicitudes y Usuarios de la organización.
  * @property {(m: ModuloMenu) => EstadoModulo} [estadoAdministracionDe]
- * @property {ModuloMenu[] | null} global null si el usuario no ve el menú Global.
+ * @property {ModuloMenu[] | null} global Superadmin: ítems globales de arriba (Organizaciones);
+ *   null si el usuario no ve lo global. Con ellos el menú va sin títulos de sección (Stitch).
+ * @property {ModuloMenu[]} [globalAbajo] Superadmin: al pie (Solicitudes, Usuarios, Ajustes).
  * @property {(m: ModuloMenu) => EstadoModulo} [estadoGlobalDe]
  */
 
@@ -108,17 +110,23 @@ export function crearMarco() {
       /** @type {(m: ModuloMenu) => EstadoModulo} */
       const activo = () => ({ estado: 'activo' });
       let cantidad = 0;
+      let titulos = 0;
       if (op.global) {
+        // Superadmin (prueba de la v0.13.0): sin «Global» ni el nombre de la organización;
+        // arriba Organizaciones y los módulos de la organización elegida, al pie lo global.
         const estadoGlobal = op.estadoGlobalDe ?? activo;
-        lista.push(
-          seccion(
-            'Global',
-            op.global.map((m) => item(m, estadoGlobal(m), `#/global/${m.id}`)),
-          ),
+        const arriba = op.global.map((m) => item(m, estadoGlobal(m), `#/global/${m.id}`));
+        if (base) arriba.push(...op.modulos.map((m) => item(m, op.estadoDe(m), `${base}/${m.id}`)));
+        const abajo = (op.globalAbajo ?? []).map((m) =>
+          item(m, estadoGlobal(m), `#/global/${m.id}`),
         );
-        cantidad += op.global.length;
-      }
-      if (base) {
+        lista.push(seccion(null, arriba));
+        if (abajo.length) {
+          lista.push(seccion(null, abajo, 'menu-seccion--abajo'));
+          titulos++; // la línea y el margen del pie ocupan como un título
+        }
+        cantidad += arriba.length + abajo.length;
+      } else if (base) {
         lista.push(
           seccion(
             op.organizacion?.nombre ?? 'Organización',
@@ -126,6 +134,7 @@ export function crearMarco() {
           ),
         );
         cantidad += op.modulos.length;
+        titulos++;
         const adm = op.administracion ?? [];
         if (adm.length) {
           const estadoAdm = op.estadoAdministracionDe ?? activo;
@@ -136,11 +145,12 @@ export function crearMarco() {
             ),
           );
           cantidad += adm.length;
+          titulos++;
         }
       }
       // La altura de cada ítem se reparte según la pantalla, para no tener que scrollear.
       menu.style.setProperty('--menu-items', String(cantidad));
-      menu.style.setProperty('--menu-secciones', String(lista.length));
+      menu.style.setProperty('--menu-secciones', String(titulos));
       secciones.replaceChildren(...lista);
     },
     /** Resalta el ítem cuyo enlace es el comienzo de la ruta actual. @param {string} ruta */
@@ -157,12 +167,12 @@ export function crearMarco() {
   };
 }
 
-/** @param {string} titulo @param {HTMLElement[]} items */
-function seccion(titulo, items) {
+/** @param {string | null} titulo null = sin título @param {HTMLElement[]} items @param {string} [clase] */
+function seccion(titulo, items, clase) {
   return h(
     'div',
-    { class: 'menu-seccion' },
-    h('p', { class: 'menu-seccion__titulo' }, titulo),
+    { class: ['menu-seccion', clase] },
+    titulo ? h('p', { class: 'menu-seccion__titulo' }, titulo) : null,
     h(
       'ul',
       null,

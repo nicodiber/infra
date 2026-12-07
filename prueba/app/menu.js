@@ -74,7 +74,11 @@ export const MODULOS_ADMINISTRACION = [
   },
 ];
 
-/** Menú Global: solo el superadmin (docs/permisos.md, «Menú Global»). */
+/**
+ * Pantallas globales: solo el superadmin (docs/permisos.md, «Menú Global»). No todas van en el
+ * sidebar: Licencias globales y Catálogos se abren desde las tarjetas de Organizaciones
+ * (prueba de la v0.13.0); acá quedan para las rutas.
+ */
 /** @type {ModuloMenu[]} */
 export const MODULOS_GLOBAL = [
   {
@@ -90,3 +94,11 @@ export const MODULOS_GLOBAL = [
   { id: 'catalogos', titulo: 'Catálogos', icono: 'cable', grupo: null, disponible: false },
   { id: 'ajustes', titulo: 'Ajustes', icono: 'ajustes', grupo: null, disponible: true },
 ];
+
+/** Sidebar del superadmin, sin títulos de sección (Stitch): arriba Organizaciones. */
+export const MENU_SUPERADMIN_ARRIBA = MODULOS_GLOBAL.filter((m) => m.id === 'organizaciones');
+
+/** Sidebar del superadmin, al pie: Solicitudes, Usuarios y Ajustes. */
+export const MENU_SUPERADMIN_ABAJO = ['solicitudes', 'usuarios', 'ajustes'].map(
+  (id) => /** @type {ModuloMenu} */ (MODULOS_GLOBAL.find((m) => m.id === id)),
+);

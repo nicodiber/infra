@@ -34,6 +34,8 @@ import { normalizarTexto } from '../features/licencias/services/licenciaBusqueda
  * @property {(ctx: ContextoVista, r: Registro) => Promise<void>} [darDeBaja] Reemplaza la baja simple.
  * @property {import('../shared/ui/organisms/Tabla.organism.js').ColumnaTabla<Registro>[]} [columnasExtra]
  * @property {(ctx: ContextoVista, filas: Registro[]) => Promise<Registro[]>} [completarFilas]
+ * @property {(ctx: ContextoVista, f: Registro) => string} [rutaFila] Adónde lleva el clic en una
+ *   fila; sin él, a la ficha.
  */
 
 /** «Nueva organización», «Nuevo proveedor». @param {string} nombre */
@@ -82,7 +84,7 @@ export function crearVistasEntidad(cfg) {
             titulo: cfg.titulo,
             vacio: 'No hay resultados para esta búsqueda.',
             claveFila: (f) => String(f.id),
-            alElegirFila: (f) => ctx.ir(`${base}/${f.id}`),
+            alElegirFila: (f) => ctx.ir(cfg.rutaFila ? cfg.rutaFila(ctx, f) : `${base}/${f.id}`),
           })
         : h(
             'div',

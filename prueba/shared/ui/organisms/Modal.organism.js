@@ -15,8 +15,8 @@ import { Boton } from '../atoms/Boton.atom.js';
  */
 
 /**
- * Ventana modal sobre `<dialog>` nativo: atrapa el foco, cierra con Escape y devuelve el foco
- * a donde estaba. Se agrega al `body` al abrir y se quita al cerrar.
+ * Ventana modal sobre `<dialog>` nativo: atrapa el foco, cierra con Escape (el lateral, también
+ * con un clic afuera) y devuelve el foco a donde estaba. Se agrega al `body` al abrir y se quita al cerrar.
  * @param {OpcionesModal} op
  * @returns {{ elemento: HTMLDialogElement, cerrar: () => Promise<void> }}
  */
@@ -50,6 +50,22 @@ export function abrirModal(op) {
     e.preventDefault(); // Escape pasa por `antesDeCerrar`
     cerrar();
   });
+  // Los paneles laterales (historial y similares) se cierran con un clic afuera, sobre el
+  // fondo (prueba de la v0.13.0). Se exige que el clic EMPIECE y termine afuera, para no
+  // cerrarlo al soltar afuera una selección de texto que arrancó adentro.
+  if (variante === 'lateral') {
+    const afuera = (/** @type {MouseEvent} */ e) => {
+      if (e.target !== dialogo) return false;
+      const r = dialogo.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let empezoAfuera = false;
+    dialogo.addEventListener('pointerdown', (e) => (empezoAfuera = afuera(e)));
+    dialogo.addEventListener('click', (e) => {
+      if (empezoAfuera && afuera(e)) cerrar();
+      empezoAfuera = false;
+    });
+  }
   dialogo.addEventListener('close', () => {
     dialogo.remove();
     op.alCerrar?.();

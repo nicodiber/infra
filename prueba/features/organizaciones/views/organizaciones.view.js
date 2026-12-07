@@ -1,9 +1,10 @@
 // @ts-check
 /**
- * Organizaciones (menú Global, solo superadmin): es el INICIO del Superadmin, según la pantalla
- * de Stitch orgs_organizaciones_superadmin. Listado con licencias, proveedores y vencimientos
- * por organización (la columna de solicitudes llega con su pantalla), más los accesos a los Catálogos (F-073 a F-075), que Stitch no
- * tenía y por ahora son «Próximamente». «Entrar» abre la organización.
+ * Organizaciones (solo superadmin): es el INICIO del Superadmin, según la pantalla de Stitch
+ * orgs_organizaciones_superadmin. Tarjetas de acceso a Licencias (globales) y a Catálogos
+ * (F-073 a F-075, «Próximamente»), que salieron del sidebar (prueba de la v0.13.0), y el listado
+ * con licencias, proveedores y vencimientos. El clic en una organización abre su Inicio; la
+ * ficha queda en el enlace «Ficha» de cada fila.
  */
 import { h } from '../../../shared/utils/h.js';
 import { Boton } from '../../../shared/ui/atoms/Boton.atom.js';
@@ -15,18 +16,6 @@ import { estadoLicencia } from '../../licencias/services/licenciaEstado.service.
 import { ORGANIZACION } from '../model/organizacion.campos.js';
 
 /** @typedef {import('../../../app/contexto.js').ContextoVista} ContextoVista */
-
-/** Catálogos compartidos por todas las organizaciones (F-073 a F-075). */
-const CATALOGOS = [
-  { titulo: 'Cables', detalle: 'Tipos y categorías (UTP, fibra, patch cords).', icono: 'cable' },
-  { titulo: 'Conectores', detalle: 'RJ45, LC, SC y demás.', icono: 'red' },
-  { titulo: 'Normas T568A/B', detalle: 'Orden de colores para armar fichas.', icono: 'libro' },
-  {
-    titulo: 'Modelos de equipo',
-    detalle: 'Marcas y modelos con sus manuales.',
-    icono: 'manual',
-  },
-];
 
 /** @param {Record<string, any>} f */
 function celdaVencimientos(f) {
@@ -40,6 +29,9 @@ function celdaVencimientos(f) {
   return EtiquetaEstado({ texto: 'Al día', estado: 'exito' });
 }
 
+/** Licencias de todas las organizaciones, contadas al armar las filas (tarjeta «Licencias»). */
+let totalLicencias = 0;
+
 const base = crearVistasEntidad({
   modelo: ORGANIZACION,
   repo: (ctx) => ctx.repos.organizaciones,
@@ -52,9 +44,26 @@ const base = crearVistasEntidad({
     { clave: '_licencias', titulo: 'Licencias', alinear: 'fin', mono: true },
     { clave: '_proveedores', titulo: 'Proveedores', alinear: 'fin', mono: true },
     { clave: '_venc', titulo: 'Vencimientos', celda: celdaVencimientos, orden: false },
+    {
+      clave: '_ficha',
+      titulo: 'Ficha',
+      orden: false,
+      // El enlace no dispara el clic de la fila (que lleva al Inicio de la organización).
+      celda: (f) =>
+        h(
+          'a',
+          {
+            href: `#/global/organizaciones/${encodeURIComponent(String(f.id))}`,
+            onClick: (/** @type {Event} */ e) => e.stopPropagation(),
+          },
+          'Ficha',
+        ),
+    },
   ],
+  rutaFila: (_ctx, f) => `/org/${encodeURIComponent(String(f.id))}/inicio`,
   completarFilas: async (ctx, filas) => {
     const lics = await ctx.repos.licencias.listar(ctx.usuario);
+    totalLicencias = lics.length;
     const provs = await ctx.repos.proveedores.listar(ctx.usuario);
     const anticipacion = await ctx.repos.ajustes.anticipacion('licencia');
     return filas.map((f) => {
@@ -74,33 +83,49 @@ const base = crearVistasEntidad({
   ],
 });
 
-/** Tarjetas de acceso a los Catálogos (todavía «Próximamente»). */
-function SeccionCatalogos() {
+/**
+ * Tarjetas de acceso a lo global: Licencias de todas las organizaciones y Catálogos (F-073 a
+ * F-075, todavía «Próximamente»).
+ * @param {number} licencias Cantidad de licencias, para mostrarla en la tarjeta.
+ */
+function SeccionAccesos(licencias) {
   return h(
     'section',
-    { class: 'accesos', 'aria-labelledby': 'titulo-catalogos' },
-    h('h2', { id: 'titulo-catalogos', class: 'accesos__titulo' }, 'Catálogos'),
-    h(
-      'p',
-      { class: 'accesos__ayuda' },
-      'Datos compartidos por todas las organizaciones. Los administra el Superadmin.',
-    ),
+    { class: 'accesos accesos--arriba', 'aria-label': 'Accesos globales' },
     h(
       'ul',
       { class: 'accesos__lista' },
-      CATALOGOS.map((c) =>
+      h(
+        'li',
+        null,
         h(
-          'li',
-          { class: 'acceso acceso--inactivo', 'aria-disabled': 'true' },
-          Icono(c.icono, { tamano: 24 }),
+          'a',
+          { class: 'acceso acceso--enlace', href: '#/global/licencias' },
+          Icono('verificado', { tamano: 24 }),
           h(
             'div',
             null,
-            h('strong', null, c.titulo),
-            h('span', { class: 'acceso__detalle' }, c.detalle),
+            h('strong', null, 'Licencias'),
+            h('span', { class: 'acceso__detalle' }, 'Las de todas las organizaciones.'),
           ),
-          h('span', { class: 'acceso__marca' }, 'Próximamente'),
+          h('span', { class: 'acceso__marca' }, String(licencias)),
         ),
+      ),
+      h(
+        'li',
+        { class: 'acceso acceso--inactivo', 'aria-disabled': 'true' },
+        Icono('cable', { tamano: 24 }),
+        h(
+          'div',
+          null,
+          h('strong', null, 'Catálogos'),
+          h(
+            'span',
+            { class: 'acceso__detalle' },
+            'Cables, conectores, normas T568A/B y modelos de equipo.',
+          ),
+        ),
+        h('span', { class: 'acceso__marca' }, 'Próximamente'),
       ),
     ),
   );
@@ -111,7 +136,11 @@ export const vistasOrganizaciones = {
   /** @param {ContextoVista} ctx */
   async listado(ctx) {
     const nodo = await base.listado(ctx);
-    nodo.append(SeccionCatalogos());
+    const licencias = totalLicencias; // lo dejó `completarFilas`: no se vuelve a leer
+    // Las tarjetas van entre el encabezado y la tabla.
+    const encabezado = nodo.firstElementChild;
+    if (encabezado) encabezado.after(SeccionAccesos(licencias));
+    else nodo.prepend(SeccionAccesos(licencias));
     return nodo;
   },
 };

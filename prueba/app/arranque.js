@@ -22,7 +22,12 @@ import { crearRepoSolicitudes } from '../features/solicitudes/services/solicitud
 import { crearMarco } from './marco.js';
 import { crearRouter, parsearHash } from './router.js';
 import { crearRutas } from './rutas.js';
-import { MODULOS_ORGANIZACION, MODULOS_GLOBAL, MODULOS_ADMINISTRACION } from './menu.js';
+import {
+  MODULOS_ORGANIZACION,
+  MODULOS_ADMINISTRACION,
+  MENU_SUPERADMIN_ARRIBA,
+  MENU_SUPERADMIN_ABAJO,
+} from './menu.js';
 import { VistaNoEncontrada } from './vistas.js';
 import { PantallaIngreso } from './Ingreso.js';
 
@@ -144,7 +149,6 @@ async function arrancar() {
     org.solicitudes = pendientes;
     if (verGlobal) {
       glob.solicitudes = pendientes;
-      glob.licencias = (await repos.licencias.listar(u)).length;
       glob.organizaciones = (await repos.organizaciones.listar(u)).length;
     }
     marco.dibujarMenu({
@@ -158,7 +162,8 @@ async function arrancar() {
             puede(u, m.accion ?? 'ver', { organizacion_id: organizacion?.id }),
           ),
       estadoAdministracionDe: (m) => estado(m, false, org),
-      global: verGlobal ? MODULOS_GLOBAL : null,
+      global: verGlobal ? MENU_SUPERADMIN_ARRIBA : null,
+      globalAbajo: verGlobal ? MENU_SUPERADMIN_ABAJO : [],
       estadoGlobalDe: (m) => estado(m, true, glob),
     });
     marco.marcarActivo(parsearHash(location.hash).ruta); // el menú nuevo conserva la marca

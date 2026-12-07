@@ -34,7 +34,11 @@ export function VistaInicio(usuario, organizacion) {
     'div',
     null,
     puede(usuario, 'verGlobal')
-      ? h('p', null, 'Acceso total a todas las organizaciones y al menú Global.')
+      ? h(
+          'p',
+          null,
+          'Acceso total a todas las organizaciones, a Licencias, Solicitudes, Usuarios y Ajustes.',
+        )
       : null,
     h(
       'ul',

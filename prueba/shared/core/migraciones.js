@@ -7,6 +7,7 @@
  * orden y cada una se registra al terminar, así un corte a mitad no la repite entera.
  */
 import { COLECCIONES } from '../data/almacen.js';
+import { darDeBaja, guardarConHistorial } from './historial.js';
 
 /** @typedef {import('../data/almacen.js').Almacen} Almacen */
 /** @typedef {{ version: number, descripcion: string, aplicar: (a: Almacen, ahora: string) => Promise<void> }} Migracion */
@@ -29,6 +30,35 @@ export const MIGRACIONES = [
             baja: r.baja ?? null,
           });
         }
+      }
+    },
+  },
+  {
+    version: 2,
+    descripcion:
+      'PL89-A: se elimina la plantilla «Ayudante»; quien la tenía pasa a «Solo consulta».',
+    async aplicar(almacen, ahora) {
+      const AYUDANTE = 'plantilla-ayudante';
+      const SOLO_CONSULTA = 'plantilla-solo-consulta';
+      for (const u of await almacen.listar('usuarios', { incluirBajas: true })) {
+        const tiene = Array.isArray(u.usuario_plantillas) ? u.usuario_plantillas : [];
+        if (!tiene.includes(AYUDANTE)) continue;
+        const nuevas = [...new Set(tiene.map((x) => (x === AYUDANTE ? SOLO_CONSULTA : x)))].sort();
+        // Con historial: el cambio de plantillas queda registrado a nombre del sistema.
+        await guardarConHistorial(
+          almacen,
+          'usuarios',
+          { ...u, usuario_plantillas: nuevas },
+          { por: 'sistema' },
+        );
+      }
+      const plantilla = await almacen.obtener('plantillas', AYUDANTE);
+      if (plantilla && !plantilla.baja) {
+        await darDeBaja(almacen, 'plantillas', AYUDANTE, {
+          por: 'sistema',
+          motivo: 'PL89-A: se elimina la plantilla Ayudante.',
+          en: ahora,
+        });
       }
     },
   },

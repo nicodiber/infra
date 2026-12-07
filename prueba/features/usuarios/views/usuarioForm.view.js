@@ -1,16 +1,22 @@
 // @ts-check
 /**
  * Alta y edición de usuario (Stitch usr_abm_alta_y_modificacion_de_usuario, adaptada a los 3
- * roles de RO01-C): identidad, rol, organización, plantillas y AJUSTE MANUAL por grupo (sumar o
- * quitar ver, cargar y ver credenciales). Muestra los permisos efectivos en vivo. Lo que no se
- * puede dar (nadie da más de lo que tiene) aparece deshabilitado; el repo lo vuelve a controlar.
+ * roles de RO01-C). Orden pedido en la prueba de la v0.13.0: organización, rol, nombre completo
+ * y usuario, plantillas, ajuste manual por grupo y Cancelar/Guardar. En la PC va en dos
+ * columnas para no tener que scrollear. Un Admin solo ve su organización, fija
+ * (`organizacionesParaUsuarios`); el repo lo vuelve a controlar. Lo que no se puede dar (nadie
+ * da más de lo que tiene) aparece deshabilitado.
  */
 import { h } from '../../../shared/utils/h.js';
 import { Boton } from '../../../shared/ui/atoms/Boton.atom.js';
 import { Campo } from '../../../shared/ui/atoms/Campo.atom.js';
 import { Select } from '../../../shared/ui/atoms/Select.atom.js';
 import { CampoConEtiqueta } from '../../../shared/ui/molecules/CampoConEtiqueta.molecule.js';
-import { altaDeUsuario, seGestionaComoUsuario } from '../../../shared/core/permisos.js';
+import {
+  altaDeUsuario,
+  organizacionesParaUsuarios,
+  seGestionaComoUsuario,
+} from '../../../shared/core/permisos.js';
 import { ErrorValidacion, ErrorPermiso } from '../../../shared/data/entidad.repo.js';
 import { baseUsuarios } from './usuarios.view.js';
 import { dibujarPermisosUsuario } from './usuarioPermisos.view.js';
@@ -47,16 +53,22 @@ export async function VistaFormUsuario(ctx) {
     );
   }
   const plantillas = await ctx.repos.usuarios.plantillas();
-  const orgs = ctx.organizacion
-    ? [{ id: ctx.organizacion.id, organizacion_nombre: ctx.organizacion.nombre }]
-    : await ctx.repos.organizaciones.listar(usuario);
+  const orgs = organizacionesParaUsuarios(
+    usuario,
+    ctx.organizacion
+      ? [{ id: ctx.organizacion.id, organizacion_nombre: ctx.organizacion.nombre }]
+      : await ctx.repos.organizaciones.listar(usuario),
+  );
   const propio = previo?.id === usuario.id;
 
   const v = {
     usuario_nombre: String(previo?.usuario_nombre ?? ''),
     usuario_login: String(previo?.usuario_login ?? ''),
     usuario_rol: String(previo?.usuario_rol ?? 'operario'),
-    organizacion_id: String(previo?.organizacion_id ?? ctx.organizacion?.id ?? ''),
+    // Con una sola organización posible (Admin, o dentro de una organización) queda elegida.
+    organizacion_id: String(
+      previo?.organizacion_id ?? ctx.organizacion?.id ?? (orgs.length === 1 ? orgs[0].id : ''),
+    ),
     usuario_plantillas: new Set(previo?.usuario_plantillas ?? []),
     sumados: new Set(previo?.usuario_permisos_sumados ?? []),
     quitados: new Set(previo?.usuario_permisos_quitados ?? []),
@@ -147,7 +159,7 @@ export async function VistaFormUsuario(ctx) {
     nombre: 'organizacion_id',
     valor: v.organizacion_id,
     placeholder: 'Elegí la organización',
-    deshabilitado: Boolean(ctx.organizacion) || propio,
+    deshabilitado: Boolean(ctx.organizacion) || orgs.length <= 1 || propio,
     opciones: orgs.map((o) => ({ valor: String(o.id), texto: String(o.organizacion_nombre) })),
     alCambiar: (x) => {
       v.organizacion_id = x;
@@ -216,13 +228,13 @@ export async function VistaFormUsuario(ctx) {
 
   return h(
     'section',
-    null,
+    { class: 'pantalla-usuario' },
     h('a', { class: 'enlace-volver', href: `#${base}` }, '← Volver a Usuarios'),
     h('h1', null, previo ? `Editar · ${previo.usuario_nombre}` : 'Nuevo usuario'),
     h(
       'p',
       null,
-      'Rol, organización, plantillas y ajuste manual de permisos. Nadie da más permisos de los que tiene.',
+      'Organización, rol, plantillas y ajuste manual de permisos. Nadie da más permisos de los que tiene.',
     ),
     propio
       ? h(
@@ -233,36 +245,39 @@ export async function VistaFormUsuario(ctx) {
       : null,
     h(
       'div',
-      { class: 'formulario' },
+      { class: 'formulario formulario--usuario' },
       h(
         'div',
         { class: 'formulario__cuerpo' },
         h(
-          'fieldset',
-          { class: 'formulario__seccion' },
-          h('legend', null, 'Identidad y acceso'),
-          texto('usuario_nombre', 'Nombre completo', ''),
-          texto('usuario_login', 'Usuario de ingreso', 'Minúsculas, sin espacios.'),
-        ),
-        h(
-          'fieldset',
-          { class: 'formulario__seccion formulario__seccion--ancha' },
-          h('legend', null, 'Rol y organización'),
-          rolSelector,
+          'div',
+          { class: 'formulario__columna' },
           h(
-            'div',
-            null,
-            CampoConEtiqueta({
-              etiqueta: 'Organización',
-              obligatorio: true,
-              control: (a) => Object.assign(selectorOrg, { id: a.id }),
-            }),
-            error('organizacion_id'),
+            'fieldset',
+            { class: 'formulario__seccion formulario__seccion--ancha' },
+            h('legend', null, 'Organización y rol'),
+            h(
+              'div',
+              null,
+              CampoConEtiqueta({
+                etiqueta: 'Organización',
+                obligatorio: true,
+                control: (a) => Object.assign(selectorOrg, { id: a.id }),
+              }),
+              error('organizacion_id'),
+            ),
+            rolSelector,
             error('usuario_rol'),
           ),
+          h(
+            'fieldset',
+            { class: 'formulario__seccion' },
+            h('legend', null, 'Identidad y acceso'),
+            texto('usuario_nombre', 'Nombre completo', ''),
+            texto('usuario_login', 'Usuario de ingreso', 'Minúsculas, sin espacios.'),
+          ),
         ),
-        zonaPermisos,
-        error('usuario_plantillas'),
+        h('div', { class: 'formulario__columna' }, zonaPermisos, error('usuario_plantillas')),
       ),
       aviso,
       h(

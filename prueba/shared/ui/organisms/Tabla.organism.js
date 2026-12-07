@@ -80,7 +80,8 @@ export function Tabla(opciones) {
         onClick: alElegirFila ? () => alElegirFila(fila) : null,
         onKeydown: alElegirFila
           ? (/** @type {KeyboardEvent} */ e) => {
-              if (e.key === 'Enter') alElegirFila(fila);
+              // Enter sobre un enlace o botón de la fila es de ese control, no de la fila.
+              if (e.key === 'Enter' && e.target === e.currentTarget) alElegirFila(fila);
             }
           : null,
       },

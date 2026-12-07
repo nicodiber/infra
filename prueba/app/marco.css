@@ -195,7 +195,7 @@ a.menu-item:hover {
     z-index: 30;
     width: var(--ancho-riel, 80px);
     padding: var(--esp-3) var(--esp-2);
-    background: var(--color-tarjeta);
+    background: var(--color-superficie-baja); /* Stitch: surface-container-low */
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: none;
@@ -264,6 +264,24 @@ a.menu-item:hover {
   }
   a.menu-item--actual:hover {
     background: var(--color-primario);
+  }
+}
+
+/* Superadmin: Solicitudes, Usuarios y Ajustes al pie del menú (Stitch) */
+@media (min-width: 1024px) {
+  .marco__menu {
+    display: flex;
+    flex-direction: column;
+  }
+  .marco__secciones {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .menu-seccion.menu-seccion--abajo {
+    margin-top: auto;
+    padding-top: var(--esp-2);
+    border-top: 1px solid var(--color-borde-suave);
   }
 }
 
@@ -336,53 +354,4 @@ a.menu-item:hover {
   border-radius: var(--radio-sm);
   background: var(--color-superficie-alta);
   color: var(--color-texto);
-}
-
-/* Accesos en tarjetas (Catálogos en el inicio del Superadmin) */
-.accesos {
-  margin-top: var(--esp-8, 32px);
-}
-.accesos__titulo {
-  margin: 0 0 var(--esp-1);
-  font: var(--texto-titulo-sm);
-}
-.accesos__ayuda {
-  margin: 0 0 var(--esp-3);
-  color: var(--color-texto-suave);
-}
-.accesos__lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: var(--esp-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.acceso {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--esp-3);
-  padding: var(--esp-4);
-  border: 1px solid var(--color-borde-suave);
-  border-radius: var(--radio-md, 8px);
-  background: var(--color-tarjeta);
-}
-.acceso > div {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.acceso__detalle {
-  color: var(--color-texto-suave);
-  font: var(--texto-cuerpo-md);
-}
-.acceso--inactivo {
-  color: var(--color-texto-suave);
-  cursor: not-allowed;
-}
-.acceso__marca {
-  font: var(--texto-etiqueta-sm);
-  color: var(--color-texto-suave);
-  white-space: nowrap;
 }

@@ -161,3 +161,38 @@
 .formulario > .campo-error {
   margin: 0 var(--esp-6) var(--esp-3);
 }
+
+/* Formulario de usuario en la PC: dos columnas (organización, rol e identidad | plantillas y
+   ajuste manual) y más ancho, para no tener que scrollear (prueba de la v0.13.0). */
+@media (min-width: 1200px) {
+  .marco__contenido section.pantalla-usuario {
+    max-width: 1320px;
+  }
+  .formulario--usuario .formulario__cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+  .formulario--usuario .formulario__columna + .formulario__columna {
+    border-left: 1px solid var(--color-borde-suave);
+  }
+  /* Más compacto, para que entre en una pantalla de 768 px de alto. */
+  .pantalla-usuario > p:not(.aviso-baja) {
+    display: none; /* el título y las secciones ya lo dicen */
+  }
+  .pantalla-usuario > h1 {
+    margin-block: var(--esp-1) var(--esp-3);
+  }
+  .formulario--usuario .formulario__seccion {
+    gap: var(--esp-3);
+    padding: var(--esp-3) var(--esp-6) var(--esp-4);
+  }
+  .formulario--usuario .tabla--permisos tbody th,
+  .formulario--usuario .tabla--permisos td,
+  .formulario--usuario .tabla--permisos thead th {
+    padding-block: 5px;
+  }
+  .formulario--usuario .formulario__columna > .formulario__seccion:last-child,
+  .formulario--usuario .permisos-usuario > .formulario__seccion:last-child {
+    border-bottom: 0;
+  }
+}
