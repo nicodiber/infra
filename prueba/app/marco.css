@@ -1,0 +1,195 @@
+.marco {
+  display: grid;
+  grid-template-columns: var(--ancho-menu) 1fr;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    'cabecera cabecera'
+    'aviso aviso'
+    'menu contenido';
+  min-height: 100vh;
+}
+
+.marco__cabecera {
+  grid-area: cabecera;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: 56px;
+  padding: 0 var(--esp-4);
+  background: var(--color-tarjeta);
+  border-bottom: 1px solid var(--color-borde-suave);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.marco__cabecera > .boton {
+  display: none;
+}
+
+.marco__marca {
+  font: var(--texto-titulo-sm);
+  color: var(--color-primario);
+  text-decoration: none;
+}
+
+.marco__organizacion {
+  color: var(--color-texto-suave);
+  font: var(--texto-etiqueta-lg);
+}
+
+.marco__acciones {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.aviso-sin-conexion {
+  grid-area: aviso;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  padding: var(--esp-2) var(--esp-4);
+  background: var(--color-aviso-contenedor);
+  color: var(--color-aviso-texto);
+  font: var(--texto-etiqueta-lg);
+}
+.aviso-sin-conexion[hidden] {
+  display: none;
+}
+
+.marco__menu {
+  grid-area: menu;
+  padding: var(--esp-4) var(--esp-2);
+  background: var(--color-superficie-baja);
+  border-right: 1px solid var(--color-borde-suave);
+  overflow-y: auto;
+}
+
+.menu-seccion + .menu-seccion {
+  margin-top: var(--esp-6);
+}
+
+.menu-seccion__titulo {
+  margin: 0 var(--esp-3) var(--esp-2);
+  font: var(--texto-etiqueta-sm);
+  color: var(--color-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.menu-seccion ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: 36px;
+  padding: 0 var(--esp-3);
+  border-radius: var(--radio-sm);
+  color: var(--color-texto);
+  font: var(--texto-etiqueta-lg);
+  text-decoration: none;
+  transition: background-color var(--mov-estado);
+}
+a.menu-item:hover {
+  background: var(--color-superficie-alta);
+}
+
+.menu-item--actual {
+  background: var(--color-tarjeta);
+  color: var(--color-primario);
+  box-shadow: inset 3px 0 0 var(--color-primario);
+}
+
+.menu-item__texto {
+  flex: 1;
+}
+
+.menu-item--vacio {
+  color: var(--color-texto-suave);
+}
+
+.menu-item--inactivo {
+  color: var(--color-texto-suave);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.menu-item__cantidad {
+  font: var(--texto-mono-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-item__marca {
+  font: var(--texto-etiqueta-sm);
+  font-weight: 400;
+}
+
+.marco__contenido {
+  grid-area: contenido;
+  padding: var(--margen-pagina);
+  min-width: 0;
+}
+.marco__contenido:focus {
+  outline: none;
+}
+
+/* Celular y tableta: el menú pasa a ser un cajón plegable */
+@media (max-width: 1023px) {
+  .marco {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'cabecera'
+      'aviso'
+      'contenido';
+  }
+  .marco__cabecera > .boton {
+    display: inline-flex;
+  }
+  .marco__menu {
+    display: none;
+    position: fixed;
+    top: 56px;
+    bottom: 0;
+    left: 0;
+    width: min(var(--ancho-menu), 85vw);
+    z-index: 20;
+    box-shadow: var(--sombra-flotante);
+  }
+  .marco--menu-abierto .marco__menu {
+    display: block;
+  }
+  .marco__organizacion {
+    display: none;
+  }
+}
+
+.selector-sesion {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font: var(--texto-etiqueta-lg);
+  color: var(--color-texto-suave);
+}
+.selector-sesion .select {
+  width: auto;
+}
+
+/* Piezas comunes de las pantallas de los módulos */
+.enlace-volver {
+  display: inline-block;
+  margin-bottom: var(--esp-2);
+  color: var(--color-texto-suave);
+}
+.aviso-baja {
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-sm);
+  background: var(--color-superficie-alta);
+  color: var(--color-texto);
+}

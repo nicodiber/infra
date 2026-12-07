@@ -1,0 +1,212 @@
+// @ts-check
+/**
+ * Arranque de la app: almacén + migraciones + datos de ejemplo, sesión simulada, marco, menú,
+ * rutas y métricas. Las decisiones de qué se ve salen SIEMPRE de `puede()` (MP41-A).
+ */
+import { h } from '../shared/utils/h.js';
+import { Select } from '../shared/ui/atoms/Select.atom.js';
+import { crearAlmacen, motorIndexedDB } from '../shared/data/almacen.js';
+import { cargarDemo, demoCargada } from '../shared/data/demo.js';
+import { ejecutarMigraciones } from '../shared/core/migraciones.js';
+import { crearSesion, USUARIOS_SIMULADOS } from '../shared/core/sesion.js';
+import { puede } from '../shared/core/permisos.js';
+import { iniciarMetricas, registrar } from '../shared/core/metricas.js';
+import { hoyISO } from '../shared/utils/fechas.js';
+import { crearRepoLicencias } from '../features/licencias/services/licencias.repo.js';
+import { crearRepoProveedores } from '../features/proveedores/services/proveedores.repo.js';
+import { crearRepoOrganizaciones } from '../features/organizaciones/services/organizaciones.repo.js';
+import { crearRepoAjustes } from '../features/ajustes/services/ajustes.repo.js';
+import { crearMarco } from './marco.js';
+import { crearRouter } from './router.js';
+import { crearRutas } from './rutas.js';
+import { MODULOS_ORGANIZACION, MODULOS_GLOBAL } from './menu.js';
+import { VistaNoEncontrada } from './vistas.js';
+
+/** @typedef {import('./menu.js').ModuloMenu} ModuloMenu */
+/** @typedef {import('./marco.js').EstadoModulo} EstadoModulo */
+/** @typedef {import('./contexto.js').ContextoVista} ContextoVista */
+
+const URL_DEMO = './datos-demo/infradoc-demo.json';
+const NOMBRES_USUARIO = Object.fromEntries(USUARIOS_SIMULADOS.map((u) => [u.id, u.usuario_nombre]));
+
+async function arrancar() {
+  const almacen = crearAlmacen({ motor: motorIndexedDB() });
+  await ejecutarMigraciones(almacen);
+  if (!(await demoCargada(almacen))) {
+    await cargarDemo(almacen, { url: URL_DEMO, hoy: hoyISO() }).catch((e) => console.warn(e));
+  }
+  const repos = {
+    licencias: crearRepoLicencias(almacen),
+    proveedores: crearRepoProveedores(almacen),
+    organizaciones: crearRepoOrganizaciones(almacen),
+    ajustes: crearRepoAjustes(almacen),
+  };
+  const sesion = crearSesion({ preferencias: localStorage });
+  iniciarMetricas({ rol: () => sesion.actual().usuario_rol });
+  const marco = crearMarco();
+  document.body.replaceChildren(marco.elemento);
+
+  /** Organización que se está mirando (la del menú). */
+  /** @type {{ id: string, nombre: string } | null} */
+  let organizacion = null;
+
+  /** Organización por defecto: la del usuario, o la primera (superadmin). */
+  async function organizacionPorDefecto() {
+    const u = sesion.actual();
+    if (u.organizacion_id) return u.organizacion_id;
+    const orgs = await repos.organizaciones.listar(u);
+    return (
+      orgs.sort((a, b) =>
+        String(a.organizacion_nombre).localeCompare(String(b.organizacion_nombre)),
+      )[0]?.id ?? null
+    );
+  }
+
+  /** @param {string} id */
+  async function elegirOrganizacion(id) {
+    if (organizacion?.id === id) return organizacion;
+    const u = sesion.actual();
+    const r = await repos.organizaciones.obtener(u, id);
+    if (!r || r.baja || !puede(u, 'ver', { grupo: null, organizacion_id: id })) return null;
+    organizacion = { id, nombre: String(r.organizacion_nombre) };
+    await dibujarMenu();
+    return organizacion;
+  }
+
+  /** @param {ModuloMenu} m @param {boolean} global @param {Record<string, number>} cant @returns {EstadoModulo} */
+  function estado(m, global, cant) {
+    if (!m.disponible) return { estado: 'proximamente' };
+    const sobre = { grupo: m.grupo, organizacion_id: global ? null : organizacion?.id };
+    if (!puede(sesion.actual(), global ? 'verGlobal' : 'ver', sobre))
+      return { estado: 'sinPermiso' };
+    const cantidad = cant[m.id];
+    if (cantidad === 0) return { estado: 'vacio' };
+    return { estado: 'activo', cantidad };
+  }
+
+  async function dibujarMenu() {
+    const u = sesion.actual();
+    const verGlobal = puede(u, 'verGlobal');
+    /** @type {Record<string, number>} */
+    const org = {};
+    /** @type {Record<string, number>} */
+    const glob = {};
+    if (organizacion) {
+      const id = organizacion.id;
+      if (puede(u, 'ver', { grupo: 'gente', organizacion_id: id })) {
+        org.licencias = (await repos.licencias.listar(u, { organizacion_id: id })).length;
+        org.proveedores = (await repos.proveedores.listar(u, { organizacion_id: id })).length;
+      }
+    }
+    if (verGlobal) {
+      glob.licencias = (await repos.licencias.listar(u)).length;
+      glob.organizaciones = (await repos.organizaciones.listar(u)).length;
+    }
+    marco.dibujarMenu({
+      organizacion,
+      modulos: MODULOS_ORGANIZACION,
+      estadoDe: (m) => estado(m, false, org),
+      global: verGlobal ? MODULOS_GLOBAL : null,
+      estadoGlobalDe: (m) => estado(m, true, glob),
+    });
+  }
+
+  /**
+   * @param {import('./router.js').Contexto} c
+   * @param {boolean} global
+   * @returns {Promise<ContextoVista | null>}
+   */
+  async function contexto(c, global) {
+    if (!global && !(await elegirOrganizacion(c.params.org))) return null;
+    return {
+      usuario: sesion.actual(),
+      organizacion: global ? null : organizacion,
+      params: c.params,
+      filtros: c.filtros,
+      ruta: c.ruta,
+      repos,
+      hoy: hoyISO(),
+      nombresUsuario: NOMBRES_USUARIO,
+      ir: (ruta, filtros) => router.ir(ruta, filtros),
+      cambiarFiltros: (f) => router.cambiarFiltros(f),
+      proteger: (fn) => router.proteger(fn),
+      alCambiarDatos: dibujarMenu,
+      registrar,
+    };
+  }
+
+  const router = crearRouter({
+    destino: marco.contenido,
+    noEncontrada: VistaNoEncontrada,
+    alCambiar: ({ ruta }) => marco.marcarActivo(ruta),
+    rutas: [
+      {
+        patron: '/',
+        vista: async () => {
+          const id = await organizacionPorDefecto();
+          location.replace(id ? `#/org/${id}/inicio` : '#/global/organizaciones');
+          return h('div');
+        },
+      },
+      ...crearRutas({
+        contexto,
+        restablecerDemo: async () => {
+          await cargarDemo(almacen, { url: URL_DEMO, hoy: hoyISO() });
+          organizacion = null;
+          location.hash = '#/';
+          await dibujarMenu();
+        },
+      }),
+    ],
+  });
+
+  marco.ponerAcciones(
+    h(
+      'label',
+      { class: 'selector-sesion' },
+      h('span', null, 'Ver como'),
+      Select({
+        nombre: 'sesion_simulada',
+        valor: sesion.actual().id,
+        opciones: sesion.usuarios.map((u) => ({ valor: u.id, texto: u.usuario_nombre })),
+        alCambiar: (id) => sesion.cambiar(id),
+      }),
+    ),
+  );
+  sesion.alCambiar(async (u) => {
+    registrar('sesion_cambio_rol', { rol: u.usuario_rol });
+    router.proteger(null);
+    if (organizacion && !puede(u, 'ver', { grupo: null, organizacion_id: organizacion.id })) {
+      organizacion = null;
+      location.hash = '#/';
+    }
+    await dibujarMenu();
+    await router.redibujar();
+  });
+
+  // Búsqueda básica (Ctrl K): va al listado de Licencias y pone el foco en el buscador (MA44-B).
+  document.addEventListener('keydown', async (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
+    e.preventDefault();
+    const destino = organizacion ? `#/org/${organizacion.id}/licencias` : '#/global/licencias';
+    if (!location.hash.startsWith(destino)) location.hash = destino;
+    setTimeout(
+      () => /** @type {HTMLElement | null} */ (document.querySelector('[data-busqueda]'))?.focus(),
+      150,
+    );
+  });
+
+  await dibujarMenu();
+  await router.iniciar();
+}
+
+arrancar().catch((error) => {
+  console.error(error);
+  document.body.replaceChildren(
+    h(
+      'p',
+      { role: 'alert', style: 'padding: 24px' },
+      `No se pudo iniciar Infradoc: ${String(error)}`,
+    ),
+  );
+});

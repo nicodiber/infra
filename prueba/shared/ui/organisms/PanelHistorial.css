@@ -1,0 +1,25 @@
+.historial {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.historial__entrada {
+  padding-left: var(--esp-3);
+  border-left: 2px solid var(--color-borde);
+}
+.historial__cabecera {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--esp-1);
+}
+.historial__cabecera span {
+  color: var(--color-texto-suave);
+  font: var(--texto-etiqueta-sm);
+}
+.historial__cambios {
+  margin: 0;
+  padding-left: var(--esp-4);
+}

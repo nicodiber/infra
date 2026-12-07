@@ -1,0 +1,15 @@
+/* componentes.css — junta el CSS de cada componente (TE03-A: un CSS por componente).
+   Al crear un componente, sumá su línea acá. */
+@import url('./atoms/Icono.css');
+@import url('./atoms/Boton.css');
+@import url('./atoms/Campo.css');
+@import url('./atoms/Select.css');
+@import url('./atoms/Chip.css');
+@import url('./atoms/EtiquetaEstado.css');
+@import url('./molecules/CampoConEtiqueta.css');
+@import url('./organisms/Tabla.css');
+@import url('./organisms/Modal.css');
+@import url('./templates/Formulario.css');
+@import url('./templates/Ficha.css');
+@import url('./templates/Listado.css');
+@import url('./organisms/PanelHistorial.css');

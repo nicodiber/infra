@@ -1,0 +1,82 @@
+/* base.css — estilos generales. Requiere tokens.css antes. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font: var(--texto-cuerpo-md);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--esp-3);
+  color: var(--color-texto);
+}
+h1 {
+  font: var(--texto-titulo-lg);
+  letter-spacing: -0.25px;
+}
+h2 {
+  font: var(--texto-titulo-md);
+  letter-spacing: -0.15px;
+}
+h3 {
+  font: var(--texto-titulo-sm);
+}
+
+p {
+  margin: 0 0 var(--esp-3);
+}
+
+a {
+  color: var(--color-primario);
+}
+
+code,
+.mono {
+  font: var(--texto-mono-md);
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--foco);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Solo para lectores de pantalla */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}

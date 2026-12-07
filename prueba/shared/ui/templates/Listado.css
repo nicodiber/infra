@@ -1,0 +1,33 @@
+.listado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+.listado__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+}
+.listado__cabecera h1 {
+  margin: 0;
+}
+.listado__acciones,
+.listado__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.listado__descripcion {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+.listado__vacio {
+  padding: var(--esp-8) var(--esp-6);
+  text-align: center;
+  background: var(--color-tarjeta);
+  border: 1px dashed var(--color-borde);
+  border-radius: var(--radio);
+}

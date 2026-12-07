@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catálogo de componentes · Infradoc</title>
+    <link rel="stylesheet" href="./shared/styles/tokens.css" />
+    <link rel="stylesheet" href="./shared/styles/base.css" />
+    <link rel="stylesheet" href="./shared/ui/componentes.css" />
+    <style>
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: var(--esp-8) var(--margen-pagina);
+      }
+      .cat-seccion {
+        margin-bottom: var(--esp-8);
+        padding: var(--esp-6);
+        background: var(--color-tarjeta);
+        border: 1px solid var(--color-borde-suave);
+        border-radius: var(--radio);
+      }
+      .cat-fila {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--esp-3);
+        margin-bottom: var(--esp-4);
+      }
+      .cat-grilla {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: var(--esp-4);
+      }
+      .cat-nota {
+        color: var(--color-texto-suave);
+      }
+      .cat-icono {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--esp-1);
+        width: 88px;
+        font: var(--texto-mono-sm);
+      }
+      .cat-muestra {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radio-sm);
+        border: 1px solid var(--color-borde-suave);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="catalogo">
+      <h1>Catálogo de componentes</h1>
+      <p class="cat-nota">
+        Cada componente del sistema de diseño con sus variantes (AT04-A). Se arma con el mismo
+        código que usa la app.
+      </p>
+    </main>
+    <script type="module" src="./catalogo.js"></script>
+    <script type="module" src="./catalogo-moldes.js"></script>
+  </body>
+</html>

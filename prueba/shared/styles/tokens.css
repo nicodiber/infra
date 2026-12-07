@@ -1,0 +1,112 @@
+/* tokens.css — valores del sistema de diseño (docs/design-system.md). Solo tema claro (RS09-B). */
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./fuentes/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Commissioner';
+  src: url('./fuentes/commissioner-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Reddit Mono';
+  src: url('./fuentes/reddit-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Colores */
+  --color-primario: #0037b0;
+  --color-primario-contenedor: #1d4ed8;
+  --color-sobre-primario: #ffffff;
+  --color-secundario: #4d5b94;
+  --color-secundario-contenedor: #b0befe;
+  --color-sobre-secundario-contenedor: #3d4c83;
+  --color-acento: #0ea5e9;
+  --color-fondo: #faf8ff;
+  --color-superficie-baja: #f3f2fe;
+  --color-superficie: #ededf9;
+  --color-superficie-alta: #e8e7f3;
+  --color-superficie-maxima: #e2e1ed;
+  --color-tarjeta: #ffffff;
+  --color-texto: #1a1b23;
+  --color-texto-suave: #434655;
+  --color-borde: #747686;
+  --color-borde-suave: #c4c5d7;
+  --color-error: #ba1a1a;
+  --color-error-contenedor: #ffdad6;
+  --color-error-texto: #93000a;
+  --color-exito: #15803d;
+  --color-exito-contenedor: #dcfce7;
+  --color-exito-texto: #14532d;
+  --color-aviso: #b45309;
+  --color-aviso-contenedor: #fef3c7;
+  --color-aviso-texto: #78350f;
+  --color-info: #0369a1;
+  --color-info-contenedor: #e0f2fe;
+  --color-info-texto: #0c4a6e;
+
+  /* Fuentes (con respaldo del sistema si falta el archivo) */
+  --fuente-titulos: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --fuente-texto: 'Commissioner', 'Segoe UI', system-ui, sans-serif;
+  --fuente-mono: 'Reddit Mono', 'Cascadia Mono', Consolas, monospace;
+
+  /* Escala tipográfica: tamaño / interlineado */
+  --texto-display: 700 36px/44px var(--fuente-titulos);
+  --texto-titulo-lg: 700 24px/32px var(--fuente-titulos);
+  --texto-titulo-md: 600 20px/28px var(--fuente-titulos);
+  --texto-titulo-sm: 600 16px/24px var(--fuente-titulos);
+  --texto-cuerpo-lg: 400 15px/22px var(--fuente-texto);
+  --texto-cuerpo-md: 400 14px/20px var(--fuente-texto);
+  --texto-etiqueta-lg: 600 13px/18px var(--fuente-texto);
+  --texto-etiqueta-sm: 600 11px/16px var(--fuente-texto);
+  --texto-mono-md: 500 13px/18px var(--fuente-mono);
+  --texto-mono-sm: 500 11px/16px var(--fuente-mono);
+
+  /* Espaciado (grilla de 4 px) */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-6: 24px;
+  --esp-8: 32px;
+  --margen-pagina: 24px;
+  --ancho-menu: 240px;
+
+  /* Formas */
+  --radio-sm: 4px;
+  --radio: 8px;
+  --radio-md: 12px;
+  --radio-pildora: 9999px;
+  --sombra-flotante: 0 8px 24px rgb(26 27 35 / 16%);
+
+  /* Movimiento */
+  --mov-estado: 100ms ease-out;
+  --mov-entrar: 200ms cubic-bezier(0.2, 0, 0, 1);
+  --mov-salir: 140ms cubic-bezier(0.3, 0, 1, 1);
+
+  /* Foco visible */
+  --foco: 0 0 0 2px var(--color-tarjeta), 0 0 0 4px var(--color-acento);
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --texto-display: 700 28px/36px var(--fuente-titulos);
+    --margen-pagina: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mov-estado: 0ms linear;
+    --mov-entrar: 0ms linear;
+    --mov-salir: 0ms linear;
+  }
+}

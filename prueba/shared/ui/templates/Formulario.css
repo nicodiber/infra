@@ -1,0 +1,43 @@
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: 720px;
+}
+.formulario__seccion {
+  display: grid;
+  gap: var(--esp-4);
+  margin: 0;
+  padding: var(--esp-4) var(--esp-6) var(--esp-6);
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+}
+.formulario__seccion legend {
+  padding: 0 var(--esp-2);
+  font: var(--texto-titulo-sm);
+}
+.formulario__referencia {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+}
+.formulario__referencia .select {
+  flex: 1;
+}
+.formulario__casilla {
+  width: 20px;
+  height: 20px;
+}
+.formulario__aviso {
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-sm);
+  background: var(--color-error-contenedor);
+  color: var(--color-error-texto);
+}
+.formulario__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+}

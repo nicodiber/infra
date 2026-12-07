@@ -1,0 +1,59 @@
+.tabla-contenedor {
+  overflow-x: auto;
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th {
+  position: sticky;
+  top: 0;
+  padding: var(--esp-2) var(--esp-4);
+  background: var(--color-superficie-baja);
+  color: var(--color-texto-suave);
+  font: var(--texto-etiqueta-lg);
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+
+.tabla td {
+  padding: var(--esp-3) var(--esp-4);
+  border-bottom: 1px solid var(--color-borde-suave);
+  vertical-align: middle;
+}
+
+.tabla tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tabla__fila--accion {
+  cursor: pointer;
+  transition: background-color var(--mov-estado);
+}
+.tabla__fila--accion:hover,
+.tabla__fila--accion:focus-visible {
+  background: var(--color-superficie-alta);
+}
+
+.tabla__mono {
+  font: var(--texto-mono-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla--fin {
+  text-align: right !important;
+}
+.tabla--centro {
+  text-align: center !important;
+}
+
+.tabla__vacio {
+  padding: var(--esp-8) var(--esp-4) !important;
+  color: var(--color-texto-suave);
+  text-align: center;
+}

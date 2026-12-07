@@ -1,0 +1,51 @@
+.modal {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radio-md);
+  background: var(--color-tarjeta);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-flotante);
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+}
+.modal::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+.modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+.modal--grande {
+  width: min(720px, calc(100vw - 32px));
+}
+.modal--lateral {
+  margin: 0 0 0 auto;
+  height: 100vh;
+  max-height: 100vh;
+  width: min(420px, 100vw);
+  border-radius: 0;
+}
+.modal__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  padding: var(--esp-4) var(--esp-6);
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+.modal__titulo {
+  margin: 0;
+  font: var(--texto-titulo-sm);
+}
+.modal__cuerpo {
+  padding: var(--esp-4) var(--esp-6);
+  overflow-y: auto;
+  flex: 1;
+}
+.modal__pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-6);
+  border-top: 1px solid var(--color-borde-suave);
+}

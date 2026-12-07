@@ -1,0 +1,159 @@
+// @ts-check
+/**
+ * Marco de la app: cabecera, aviso «Sin conexión», menú lateral (organización + Global) y la
+ * zona de contenido donde dibuja el router. El marco NO decide permisos: recibe el estado de
+ * cada módulo ya calculado por el módulo de permisos.
+ */
+import { h } from '../shared/utils/h.js';
+import { Icono } from '../shared/ui/atoms/Icono.atom.js';
+import { Boton } from '../shared/ui/atoms/Boton.atom.js';
+import { AvisoSinConexion } from './AvisoSinConexion.js';
+
+/** @typedef {import('./menu.js').ModuloMenu} ModuloMenu */
+
+/**
+ * Estado de un módulo en el menú (CN41-A, RS22):
+ * - `activo`: con datos; muestra la cantidad si se conoce.
+ * - `vacio`: sin datos todavía; atenuado con «0».
+ * - `sinPermiso`: deshabilitado («Pedir acceso» llega en la ola 1).
+ * - `proximamente`: todavía no existe.
+ * @typedef {{ estado: 'activo' | 'vacio' | 'sinPermiso' | 'proximamente', cantidad?: number }} EstadoModulo
+ */
+
+/**
+ * @typedef {object} OpcionesMenu
+ * @property {{ id: string, nombre: string } | null} organizacion Organización actual.
+ * @property {ModuloMenu[]} modulos
+ * @property {(m: ModuloMenu) => EstadoModulo} estadoDe
+ * @property {ModuloMenu[] | null} global null si el usuario no ve el menú Global.
+ * @property {(m: ModuloMenu) => EstadoModulo} [estadoGlobalDe]
+ */
+
+/** Crea el marco vacío. */
+export function crearMarco() {
+  const menu = h('nav', { class: 'marco__menu', 'aria-label': 'Menú principal' });
+  const zonaCabecera = h('div', { class: 'marco__acciones' });
+  const titulo = h('span', { class: 'marco__organizacion' });
+  const contenido = h('main', { class: 'marco__contenido', id: 'contenido', tabindex: -1 });
+  const elemento = h(
+    'div',
+    { class: 'marco' },
+    h(
+      'header',
+      { class: 'marco__cabecera' },
+      Boton({
+        texto: 'Abrir o cerrar el menú',
+        icono: 'menu',
+        soloIcono: true,
+        variante: 'texto',
+        alHacerClic: () => elemento.classList.toggle('marco--menu-abierto'),
+      }),
+      h('a', { class: 'marco__marca', href: '#/' }, 'Infradoc'),
+      titulo,
+      zonaCabecera,
+    ),
+    AvisoSinConexion(),
+    menu,
+    contenido,
+  );
+
+  return {
+    elemento,
+    /** Donde el router dibuja cada pantalla. */
+    contenido,
+    /** @param {Node} nodo Selector de sesión simulada, usuario, etc. */
+    ponerAcciones(nodo) {
+      zonaCabecera.replaceChildren(nodo);
+    },
+    /** @param {OpcionesMenu} op */
+    dibujarMenu(op) {
+      titulo.textContent = op.organizacion?.nombre ?? '';
+      const base = op.organizacion ? `#/org/${encodeURIComponent(op.organizacion.id)}` : null;
+      /** @type {HTMLElement[]} */
+      const secciones = [];
+      if (base) {
+        secciones.push(
+          seccion(
+            op.organizacion?.nombre ?? 'Organización',
+            op.modulos.map((m) => item(m, op.estadoDe(m), `${base}/${m.id}`)),
+          ),
+        );
+      }
+      if (op.global) {
+        /** @type {(m: ModuloMenu) => EstadoModulo} */
+        const estadoGlobal = op.estadoGlobalDe ?? (() => ({ estado: 'activo' }));
+        secciones.push(
+          seccion(
+            'Global',
+            op.global.map((m) => item(m, estadoGlobal(m), `#/global/${m.id}`)),
+          ),
+        );
+      }
+      menu.replaceChildren(...secciones);
+    },
+    /** Resalta el ítem cuyo enlace es el comienzo de la ruta actual. @param {string} ruta */
+    marcarActivo(ruta) {
+      elemento.classList.remove('marco--menu-abierto');
+      for (const a of menu.querySelectorAll('a[href]')) {
+        const destino = (a.getAttribute('href') ?? '').slice(1);
+        const activo = ruta === destino || ruta.startsWith(destino + '/');
+        a.classList.toggle('menu-item--actual', activo);
+        if (activo) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      }
+    },
+  };
+}
+
+/** @param {string} titulo @param {HTMLElement[]} items */
+function seccion(titulo, items) {
+  return h(
+    'div',
+    { class: 'menu-seccion' },
+    h('p', { class: 'menu-seccion__titulo' }, titulo),
+    h(
+      'ul',
+      null,
+      items.map((i) => h('li', null, i)),
+    ),
+  );
+}
+
+/**
+ * @param {ModuloMenu} m
+ * @param {EstadoModulo} e
+ * @param {string} href
+ */
+function item(m, e, href) {
+  const contenido = [Icono(m.icono), h('span', { class: 'menu-item__texto' }, m.titulo)];
+  if (e.estado === 'proximamente') {
+    return h(
+      'span',
+      { class: 'menu-item menu-item--inactivo', 'aria-disabled': 'true' },
+      contenido,
+      h('span', { class: 'menu-item__marca' }, 'Próximamente'),
+    );
+  }
+  if (e.estado === 'sinPermiso') {
+    return h(
+      'span',
+      {
+        class: 'menu-item menu-item--inactivo',
+        'aria-disabled': 'true',
+        title: 'No tenés acceso a este módulo. «Pedir acceso» llega en la próxima versión.',
+      },
+      contenido,
+      Icono('candado', { tamano: 16, etiqueta: 'Sin acceso' }),
+    );
+  }
+  return h(
+    'a',
+    { class: ['menu-item', e.estado === 'vacio' && 'menu-item--vacio'], href },
+    contenido,
+    e.estado === 'vacio'
+      ? h('span', { class: 'menu-item__cantidad' }, '0')
+      : e.cantidad !== undefined
+        ? h('span', { class: 'menu-item__cantidad' }, e.cantidad)
+        : null,
+  );
+}

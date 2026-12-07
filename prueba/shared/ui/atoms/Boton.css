@@ -1,0 +1,65 @@
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: 36px;
+  padding: 0 var(--esp-4);
+  border: 1px solid transparent;
+  border-radius: var(--radio-sm);
+  font: var(--texto-etiqueta-lg);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--mov-estado),
+    color var(--mov-estado),
+    border-color var(--mov-estado);
+}
+
+.boton--primario {
+  background: var(--color-primario);
+  color: var(--color-sobre-primario);
+}
+.boton--primario:hover:not(:disabled) {
+  background: var(--color-primario-contenedor);
+}
+
+.boton--secundario {
+  background: var(--color-tarjeta);
+  color: var(--color-primario);
+  border-color: var(--color-borde-suave);
+}
+.boton--secundario:hover:not(:disabled) {
+  background: var(--color-superficie-baja);
+  border-color: var(--color-borde);
+}
+
+.boton--texto {
+  background: transparent;
+  color: var(--color-primario);
+  padding: 0 var(--esp-2);
+}
+.boton--texto:hover:not(:disabled) {
+  background: var(--color-superficie-baja);
+}
+
+.boton--peligro {
+  background: var(--color-error);
+  color: #fff;
+}
+.boton--peligro:hover:not(:disabled) {
+  background: var(--color-error-texto);
+}
+
+.boton--solo-icono {
+  width: 36px;
+  padding: 0;
+}
+
+.boton:disabled {
+  background: var(--color-superficie-maxima);
+  color: var(--color-texto-suave);
+  border-color: transparent;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
