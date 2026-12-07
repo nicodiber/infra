@@ -19,12 +19,12 @@
 /** @type {ModuloMenu[]} */
 export const MODULOS_ORGANIZACION = [
   { id: 'inicio', titulo: 'Inicio', icono: 'inicio', grupo: null, disponible: true },
-  { id: 'licencias', titulo: 'Licencias', icono: 'licencia', grupo: 'gente', disponible: true },
+  { id: 'licencias', titulo: 'Licencias', icono: 'licencia', grupo: 'licencias', disponible: true },
   {
     id: 'proveedores',
     titulo: 'Proveedores',
     icono: 'proveedor',
-    grupo: 'gente',
+    grupo: 'licencias',
     disponible: true,
   },
   {
@@ -40,10 +40,10 @@ export const MODULOS_ORGANIZACION = [
     id: 'servidores',
     titulo: 'Servidores',
     icono: 'servidor',
-    grupo: 'computo',
+    grupo: 'equipos',
     disponible: false,
   },
-  { id: 'personas', titulo: 'Personas', icono: 'persona', grupo: 'gente', disponible: false },
+  { id: 'personas', titulo: 'Personas', icono: 'persona', grupo: 'personas', disponible: false },
   {
     id: 'credenciales',
     titulo: 'Credenciales',

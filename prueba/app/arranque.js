@@ -103,7 +103,7 @@ async function arrancar() {
       // Si la renombraron, el menú y la cabecera muestran el nombre nuevo.
       const r = await repos.organizaciones.obtener(u, id);
       if (r) organizacion.nombre = String(r.organizacion_nombre);
-      if (puede(u, 'ver', { grupo: 'gente', organizacion_id: id })) {
+      if (puede(u, 'ver', { grupo: 'licencias', organizacion_id: id })) {
         org.licencias = (await repos.licencias.listar(u, { organizacion_id: id })).length;
         org.proveedores = (await repos.proveedores.listar(u, { organizacion_id: id })).length;
       }

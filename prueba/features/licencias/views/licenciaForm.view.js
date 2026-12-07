@@ -62,7 +62,7 @@ export async function VistaFormLicencia(ctx) {
       }),
     );
   }
-  if (!puede(usuario, 'cargar', { grupo: 'gente', organizacion_id: orgId })) {
+  if (!puede(usuario, 'cargar', { grupo: 'licencias', organizacion_id: orgId })) {
     return h('section', null, h('h1', null, 'No tenés permiso para cargar licencias'));
   }
 

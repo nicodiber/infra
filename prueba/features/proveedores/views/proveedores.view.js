@@ -15,7 +15,7 @@ import { PROVEEDOR } from '../model/proveedor.campos.js';
 /** @typedef {import('../../../app/contexto.js').ContextoVista} ContextoVista */
 
 const sobre = (/** @type {ContextoVista} */ ctx) => ({
-  grupo: /** @type {const} */ ('gente'),
+  grupo: /** @type {const} */ ('licencias'),
   organizacion_id: ctx.organizacion?.id ?? null,
 });
 

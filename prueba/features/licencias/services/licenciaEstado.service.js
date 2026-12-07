@@ -34,19 +34,30 @@ export function estadoLicencia(licencia, hoy, anticipacion) {
 }
 
 /**
- * Cantidades por estado para los chips (RF-LIC-004). Las dadas de baja no cuentan (LI44-A).
+ * Cantidades por estado para los chips (RF-LIC-004). «Todas» incluye las dadas de baja y
+ * «Activas» son todas menos las dadas de baja (TF84, Nico 07/12/2026). Los estados de
+ * vencimiento cuentan solo las activas (LI44-A).
  * @param {Record<string, any>[]} licencias
  * @param {string} hoy
  * @param {number} anticipacion
  */
 export function contarPorEstado(licencias, hoy, anticipacion) {
-  const cuenta = { todas: 0, vigente: 0, porVencer: 0, vencida: 0, perpetua: 0, bajas: 0 };
+  const cuenta = {
+    todas: 0,
+    activas: 0,
+    vigente: 0,
+    porVencer: 0,
+    vencida: 0,
+    perpetua: 0,
+    bajas: 0,
+  };
   for (const l of licencias) {
+    cuenta.todas += 1;
     if (l.baja) {
       cuenta.bajas += 1;
       continue;
     }
-    cuenta.todas += 1;
+    cuenta.activas += 1;
     cuenta[estadoLicencia(l, hoy, anticipacion)] += 1;
   }
   return cuenta;

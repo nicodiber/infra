@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Repo de Proveedores (LI45-A), grupo «Gente y servicios». La baja de un proveedor con
+ * Repo de Proveedores (LI45-A), grupo «Licencias, proveedores y dominios» (MG82-A). La baja de un proveedor con
  * licencias primero muestra qué se afecta y ofrece moverlas a otro o desvincularlas (RN-5).
  */
 import { crearRepoEntidad } from '../../../shared/data/entidad.repo.js';
@@ -11,7 +11,7 @@ import { PROVEEDOR } from '../model/proveedor.campos.js';
 
 /** @param {import('../../../shared/data/almacen.js').Almacen} almacen */
 export function crearRepoProveedores(almacen) {
-  const base = crearRepoEntidad({ almacen, modelo: PROVEEDOR, grupo: 'gente' });
+  const base = crearRepoEntidad({ almacen, modelo: PROVEEDOR, grupo: 'licencias' });
   return {
     ...base,
     /**

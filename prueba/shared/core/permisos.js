@@ -13,22 +13,36 @@
  * - Los permisos extra no vencen (BA11-A).
  */
 
-/** @typedef {'ubicacion' | 'red' | 'computo' | 'gente' | 'accesos' | 'conocimiento'} Grupo */
+/**
+ * Grupos de permisos del Operario, con los nombres de los módulos de Stitch (MG82-A, MG83-A).
+ * Usuarios y Solicitudes no están en ningún grupo: solo Admin y Superadmin (MG63-A).
+ * @typedef {'ubicacion' | 'red' | 'equipos' | 'personas' | 'licencias' | 'conocimiento'
+ *   | 'accesos'} Grupo
+ */
 /** @typedef {'ver' | 'cargar' | 'verCredenciales'} Nivel */
 /** @typedef {`${Grupo}:${Nivel}`} Permiso */
 /** @typedef {'superadmin' | 'admin' | 'operario'} Rol */
 
 /** @type {Grupo[]} */
-export const GRUPOS = ['ubicacion', 'red', 'computo', 'gente', 'accesos', 'conocimiento'];
+export const GRUPOS = [
+  'ubicacion',
+  'red',
+  'equipos',
+  'personas',
+  'licencias',
+  'conocimiento',
+  'accesos',
+];
 
-/** Nombre en pantalla de cada grupo (MP41-A). */
+/** Nombre en pantalla de cada grupo (MG82-A). */
 export const NOMBRES_GRUPO = /** @type {Record<Grupo, string>} */ ({
   ubicacion: 'Ubicación',
   red: 'Red',
-  computo: 'Cómputo',
-  gente: 'Gente y servicios',
-  accesos: 'Accesos',
+  equipos: 'Equipos',
+  personas: 'Personas y cuentas',
+  licencias: 'Licencias, proveedores y dominios',
   conocimiento: 'Conocimiento',
+  accesos: 'Accesos',
 });
 
 /** @type {Nivel[]} */
@@ -61,8 +75,7 @@ export const NIVELES = ['ver', 'cargar', 'verCredenciales'];
  */
 
 /**
- * Plantillas iniciales. Contenido = PROPUESTA de PA33, a confirmar en la ola 1 con la
- * pantalla de usuarios (docs/permisos.md). Son datos: se pueden editar.
+ * Plantillas iniciales, confirmadas (PL64-A) con los grupos de MG82-A. Son datos: se pueden editar.
  * @type {Plantilla[]}
  */
 export const PLANTILLAS_INICIALES = [
@@ -73,9 +86,10 @@ export const PLANTILLAS_INICIALES = [
     plantilla_permisos: [
       'ubicacion:cargar',
       'red:cargar',
-      'computo:cargar',
+      'equipos:cargar',
       'conocimiento:cargar',
-      'gente:ver',
+      'personas:ver',
+      'licencias:ver',
     ],
   },
   {
@@ -85,8 +99,9 @@ export const PLANTILLAS_INICIALES = [
     plantilla_permisos: [
       'ubicacion:ver',
       'red:ver',
-      'computo:ver',
-      'gente:ver',
+      'equipos:ver',
+      'personas:ver',
+      'licencias:ver',
       'conocimiento:ver',
     ],
   },

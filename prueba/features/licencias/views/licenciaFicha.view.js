@@ -34,7 +34,7 @@ export async function VistaFichaLicencia(ctx) {
     );
   }
   const apoyo = await datosDeApoyo(ctx);
-  const sobre = { grupo: /** @type {const} */ ('gente'), organizacion_id: lic.organizacion_id };
+  const sobre = { grupo: /** @type {const} */ ('licencias'), organizacion_id: lic.organizacion_id };
   const estado = estadoLicencia(lic, ctx.hoy, apoyo.anticipacion);
   const etiqueta = lic.baja
     ? EtiquetaEstado({ texto: 'Dada de baja', estado: 'neutro', icono: 'borrar' })

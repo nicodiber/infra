@@ -18,7 +18,7 @@ export const ORGANIZACION_DEMO = { id: 'org-demo-1', nombre: 'Organización de e
 
 /**
  * Un usuario por rol. El operario tiene la plantilla «Técnico de campo» y, sumado a mano,
- * «cargar» en Gente y servicios, para probar Licencias (LIC.md §9.5).
+ * «cargar» en «Licencias, proveedores y dominios», para probar Licencias (LIC.md §9.5).
  */
 /** @type {UsuarioSesion[]} */
 export const USUARIOS_SIMULADOS = [
@@ -49,7 +49,7 @@ export const USUARIOS_SIMULADOS = [
     organizacion_id: ORGANIZACION_DEMO.id,
     usuario_estado: 'activo',
     usuario_plantillas: ['plantilla-tecnico-campo'],
-    usuario_permisos_sumados: ['gente:cargar'],
+    usuario_permisos_sumados: ['licencias:cargar'],
   },
 ];
 

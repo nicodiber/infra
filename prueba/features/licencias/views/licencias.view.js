@@ -29,6 +29,8 @@ export async function VistaLicencias(ctx) {
   const apoyo = await datosDeApoyo(ctx);
   const filtroOrg = global ? (filtros.org ?? '') : organizacion.id;
   const verBajas = filtros.estado === 'baja';
+  // TF84: «Todas» muestra también las dadas de baja. Sin filtro se ven las «Activas».
+  const verTodas = filtros.estado === 'todas';
 
   const todas = await ctx.repos.licencias.listar(usuario, {
     organizacion_id: filtroOrg || undefined,
@@ -45,14 +47,18 @@ export async function VistaLicencias(ctx) {
   );
   const visibles = buscarLicencias(
     conEstado.filter((l) =>
-      verBajas ? Boolean(l.baja) : !l.baja && (!claveFiltro || l._estado === claveFiltro),
+      verTodas
+        ? true
+        : verBajas
+          ? Boolean(l.baja)
+          : !l.baja && (!claveFiltro || l._estado === claveFiltro),
     ),
     filtros.q ?? '',
     apoyo.nombresProveedor,
   ).sort((a, b) => String(a.licencia_producto).localeCompare(String(b.licencia_producto)));
 
   const puedeCargar = puede(usuario, 'cargar', {
-    grupo: 'gente',
+    grupo: 'licencias',
     organizacion_id: global ? null : organizacion.id,
   });
   const nueva = puedeCargar
@@ -80,7 +86,8 @@ export async function VistaLicencias(ctx) {
       alHacerClic: () => filtrar({ estado: v }),
     });
   const chips = [
-    chip('Todas', cuenta.todas, ''),
+    chip('Todas', cuenta.todas, 'todas'),
+    chip('Activas', cuenta.activas, ''),
     ...Object.entries(ESTADOS).map(([k, e]) =>
       chip(e.plural, cuenta[/** @type {ClaveEstado} */ (k)], e.url, e.etiqueta),
     ),
@@ -160,7 +167,7 @@ export async function VistaLicencias(ctx) {
   ];
 
   // Con una organización elegida en Global, los filtros quedan (para poder volver a «Todas»).
-  const sinNada = cuenta.todas === 0 && cuenta.bajas === 0 && !filtros.q && !filtros.org;
+  const sinNada = cuenta.todas === 0 && !filtros.q && !filtros.org;
   const contenido = sinNada
     ? h(
         'div',
