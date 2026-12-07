@@ -63,13 +63,13 @@ export const MODULOS_ORGANIZACION = [
  * @type {ModuloMenu[]}
  */
 export const MODULOS_ADMINISTRACION = [
-  { id: 'solicitudes', titulo: 'Solicitudes', icono: 'bandeja', grupo: null, disponible: false },
+  { id: 'solicitudes', titulo: 'Solicitudes', icono: 'bandeja', grupo: null, disponible: true },
   {
     id: 'usuarios',
     titulo: 'Usuarios',
     icono: 'usuarios',
     grupo: null,
-    disponible: false,
+    disponible: true,
     accion: 'gestionarUsuarios',
   },
 ];
@@ -85,8 +85,8 @@ export const MODULOS_GLOBAL = [
     disponible: true,
   },
   { id: 'licencias', titulo: 'Licencias', icono: 'verificado', grupo: null, disponible: true },
-  { id: 'solicitudes', titulo: 'Solicitudes', icono: 'bandeja', grupo: null, disponible: false },
-  { id: 'usuarios', titulo: 'Usuarios', icono: 'usuarios', grupo: null, disponible: false },
+  { id: 'solicitudes', titulo: 'Solicitudes', icono: 'bandeja', grupo: null, disponible: true },
+  { id: 'usuarios', titulo: 'Usuarios', icono: 'usuarios', grupo: null, disponible: true },
   { id: 'catalogos', titulo: 'Catálogos', icono: 'cable', grupo: null, disponible: false },
   { id: 'ajustes', titulo: 'Ajustes', icono: 'ajustes', grupo: null, disponible: true },
 ];

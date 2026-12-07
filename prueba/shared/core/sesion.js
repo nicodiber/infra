@@ -83,7 +83,7 @@ export function crearSesion({ usuarios = USUARIOS_SIMULADOS, preferencias = null
       const u = usuarios.find(
         (x) => x.usuario_login === login.trim().toLowerCase() && x.usuario_clave_demo === clave,
       );
-      if (!u) return null;
+      if (!u || u.usuario_estado !== 'activo') return null; // desactivado o pendiente: no entra
       this.cambiar(u.id);
       return u;
     },

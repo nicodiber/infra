@@ -14,6 +14,9 @@ import { VistaImportarLicencias } from '../features/licencias/views/importar.vie
 import { vistasProveedores } from '../features/proveedores/views/proveedores.view.js';
 import { vistasOrganizaciones } from '../features/organizaciones/views/organizaciones.view.js';
 import { VistaAjustes } from '../features/ajustes/views/ajustes.view.js';
+import { VistaUsuarios } from '../features/usuarios/views/usuarios.view.js';
+import { VistaFormUsuario } from '../features/usuarios/views/usuarioForm.view.js';
+import { VistaSolicitudes } from '../features/solicitudes/views/solicitudes.view.js';
 
 /** @typedef {import('./contexto.js').ContextoVista} ContextoVista */
 /** @typedef {import('./router.js').Contexto} ContextoRouter */
@@ -40,6 +43,20 @@ export function crearRutas({ contexto, restablecerDemo }) {
       const m = MODULOS_ORGANIZACION.find((x) => x.id === modulo);
       if (!m) return VistaNoEncontrada();
       if (!puede(ctx.usuario, 'ver', { grupo: m.grupo, organizacion_id: ctx.organizacion?.id })) {
+        return VistaSinAcceso(ctx, m.grupo);
+      }
+      return vista(ctx);
+    },
+  });
+  /**
+   * Usuarios y Solicitudes de una organización: fuera de los grupos (MG63-A).
+   * @param {string} patron @param {import('../shared/core/permisos.js').Accion} accion @param {Vista} vista
+   */
+  const deAdministracion = (patron, accion, vista) => ({
+    patron,
+    vista: async (/** @type {ContextoRouter} */ c) => {
+      const ctx = await contexto(c, false);
+      if (!ctx || !puede(ctx.usuario, accion, { organizacion_id: ctx.organizacion?.id })) {
         return VistaSinAcceso();
       }
       return vista(ctx);
@@ -67,6 +84,10 @@ export function crearRutas({ contexto, restablecerDemo }) {
     deOrg('/org/:org/proveedores/nuevo', 'proveedores', vistasProveedores.formulario),
     deOrg('/org/:org/proveedores/:id', 'proveedores', vistasProveedores.ficha),
     deOrg('/org/:org/proveedores/:id/editar', 'proveedores', vistasProveedores.formulario),
+    deAdministracion('/org/:org/solicitudes', 'ver', VistaSolicitudes),
+    deAdministracion('/org/:org/usuarios', 'gestionarUsuarios', VistaUsuarios),
+    deAdministracion('/org/:org/usuarios/nuevo', 'gestionarUsuarios', VistaFormUsuario),
+    deAdministracion('/org/:org/usuarios/:id/editar', 'gestionarUsuarios', VistaFormUsuario),
     {
       patron: '/org/:org/:modulo',
       vista: async (c) => {
@@ -84,6 +105,10 @@ export function crearRutas({ contexto, restablecerDemo }) {
     deGlobal('/global/organizaciones/nuevo', vistasOrganizaciones.formulario),
     deGlobal('/global/organizaciones/:id', vistasOrganizaciones.ficha),
     deGlobal('/global/organizaciones/:id/editar', vistasOrganizaciones.formulario),
+    deGlobal('/global/solicitudes', VistaSolicitudes),
+    deGlobal('/global/usuarios', VistaUsuarios),
+    deGlobal('/global/usuarios/nuevo', VistaFormUsuario),
+    deGlobal('/global/usuarios/:id/editar', VistaFormUsuario),
     deGlobal('/global/ajustes', (ctx) => VistaAjustes(ctx, { restablecerDemo })),
     {
       patron: '/global/:modulo',

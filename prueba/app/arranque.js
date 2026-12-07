@@ -17,6 +17,8 @@ import { crearRepoLicencias } from '../features/licencias/services/licencias.rep
 import { crearRepoProveedores } from '../features/proveedores/services/proveedores.repo.js';
 import { crearRepoOrganizaciones } from '../features/organizaciones/services/organizaciones.repo.js';
 import { crearRepoAjustes } from '../features/ajustes/services/ajustes.repo.js';
+import { crearRepoUsuarios } from '../features/usuarios/services/usuarios.repo.js';
+import { crearRepoSolicitudes } from '../features/solicitudes/services/solicitudes.repo.js';
 import { crearMarco } from './marco.js';
 import { crearRouter, parsearHash } from './router.js';
 import { crearRutas } from './rutas.js';
@@ -29,6 +31,7 @@ import { PantallaIngreso } from './Ingreso.js';
 /** @typedef {import('./contexto.js').ContextoVista} ContextoVista */
 
 const URL_DEMO = './datos-demo/infradoc-demo.json';
+/** @type {Record<string, string>} */
 const NOMBRES_USUARIO = Object.fromEntries(USUARIOS_SIMULADOS.map((u) => [u.id, u.usuario_nombre]));
 
 async function arrancar() {
@@ -42,8 +45,32 @@ async function arrancar() {
     proveedores: crearRepoProveedores(almacen),
     organizaciones: crearRepoOrganizaciones(almacen),
     ajustes: crearRepoAjustes(almacen),
+    usuarios: crearRepoUsuarios(almacen),
+    solicitudes: /** @type {any} */ (null),
   };
+  repos.solicitudes = crearRepoSolicitudes(almacen, { usuarios: repos.usuarios });
+  await repos.usuarios.asegurarIniciales(USUARIOS_SIMULADOS);
   const sesion = crearSesion({ preferencias: localStorage });
+  /**
+   * Los usuarios de la sesión toman rol, estado y permisos de lo guardado (la pantalla de
+   * Usuarios y las solicitudes aprobadas los cambian). La clave de la demo sigue en sesion.js.
+   */
+  async function sincronizarSesion() {
+    const guardados = await repos.usuarios.todosParaSesion();
+    for (const u of sesion.usuarios) {
+      const g = guardados.find((x) => x.id === u.id);
+      if (!g) continue;
+      Object.assign(u, {
+        usuario_nombre: g.usuario_nombre,
+        usuario_estado: g.usuario_estado,
+        usuario_plantillas: g.usuario_plantillas ?? [],
+        usuario_permisos_sumados: g.usuario_permisos_sumados ?? [],
+        usuario_permisos_quitados: g.usuario_permisos_quitados ?? [],
+      });
+    }
+    for (const g of guardados) NOMBRES_USUARIO[String(g.id)] = String(g.usuario_nombre);
+  }
+  await sincronizarSesion();
   // Ingreso ficticio de la demo (OL70-B): sin usuario elegido, primero la pantalla de ingreso.
   if (!sesion.ingresado()) {
     document.body.replaceChildren(PantallaIngreso(sesion, () => location.reload()));
@@ -87,11 +114,13 @@ async function arrancar() {
     const accion = global ? 'verGlobal' : (m.accion ?? 'ver');
     if (!puede(sesion.actual(), accion, sobre)) return { estado: 'sinPermiso' };
     const cantidad = cant[m.id];
+    if (m.id === 'solicitudes') return { estado: 'activo', cantidad: cantidad || undefined };
     if (cantidad === 0) return { estado: 'vacio' };
     return { estado: 'activo', cantidad };
   }
 
   async function dibujarMenu() {
+    await sincronizarSesion();
     const u = sesion.actual();
     const verGlobal = puede(u, 'verGlobal');
     /** @type {Record<string, number>} */
@@ -108,7 +137,13 @@ async function arrancar() {
         org.proveedores = (await repos.proveedores.listar(u, { organizacion_id: id })).length;
       }
     }
+    const pendientes = (await repos.solicitudes.listar(u)).filter(
+      (/** @type {any} */ x) =>
+        x.solicitud_estado === 'pendiente' && (verGlobal || x.organizacion_id === organizacion?.id),
+    ).length;
+    org.solicitudes = pendientes;
     if (verGlobal) {
+      glob.solicitudes = pendientes;
       glob.licencias = (await repos.licencias.listar(u)).length;
       glob.organizaciones = (await repos.organizaciones.listar(u)).length;
     }

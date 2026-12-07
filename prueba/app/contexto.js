@@ -10,6 +10,8 @@
  * @property {ReturnType<typeof import('../features/proveedores/services/proveedores.repo.js').crearRepoProveedores>} proveedores
  * @property {import('../shared/data/entidad.repo.js').RepoEntidad} organizaciones
  * @property {ReturnType<typeof import('../features/ajustes/services/ajustes.repo.js').crearRepoAjustes>} ajustes
+ * @property {import('../features/usuarios/services/usuarios.repo.js').RepoUsuarios} usuarios
+ * @property {import('../features/solicitudes/services/solicitudes.repo.js').RepoSolicitudes} solicitudes
  */
 
 /**

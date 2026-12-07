@@ -9,6 +9,8 @@ import { Chip } from '../shared/ui/atoms/Chip.atom.js';
 import { EtiquetaEstado } from '../shared/ui/atoms/EtiquetaEstado.atom.js';
 import { CampoConEtiqueta } from '../shared/ui/molecules/CampoConEtiqueta.molecule.js';
 import { NOMBRES_GRUPO, GRUPOS, puede } from '../shared/core/permisos.js';
+import { Boton } from '../shared/ui/atoms/Boton.atom.js';
+import { pedirAcceso } from '../features/solicitudes/views/pedidos.view.js';
 
 /** @typedef {import('../shared/core/sesion.js').UsuarioSesion} UsuarioSesion */
 /** @typedef {import('./router.js').Filtros} Filtros */
@@ -102,8 +104,17 @@ export function VistaEnConstruccion({ titulo, filtros, alFiltrar }) {
   );
 }
 
-/** Sin permiso para ver el módulo. */
-export function VistaSinAcceso() {
+/**
+ * Sin permiso para ver el módulo. Con contexto y grupo, ofrece «Pedir acceso» (RS22).
+ * @param {import('./contexto.js').ContextoVista | null} [ctx]
+ * @param {import('../shared/core/permisos.js').Grupo | null} [grupo]
+ */
+export function VistaSinAcceso(ctx = null, grupo = null) {
+  const puedePedir =
+    ctx &&
+    grupo &&
+    ctx.usuario.organizacion_id &&
+    ctx.organizacion?.id === ctx.usuario.organizacion_id;
   return h(
     'section',
     null,
@@ -111,8 +122,18 @@ export function VistaSinAcceso() {
     h(
       'p',
       null,
-      'Pedile acceso a un Admin de tu organización. «Pedir acceso» llega en la próxima versión.',
+      puedePedir
+        ? `Pedile acceso a un Admin de tu organización. Pedís «${NOMBRES_GRUPO[grupo]}».`
+        : 'Pedile acceso a un Admin de tu organización.',
     ),
+    puedePedir
+      ? Boton({
+          texto: 'Pedir acceso',
+          icono: 'agregar',
+          variante: 'primario',
+          alHacerClic: () => pedirAcceso(ctx, grupo),
+        })
+      : null,
   );
 }
 

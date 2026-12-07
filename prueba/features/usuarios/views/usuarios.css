@@ -1,0 +1,163 @@
+/* Pantallas de Usuarios y Solicitudes (Stitch aud_solicitudes y usr_abm). */
+
+/* Pestañas «Para aprobar» / «Usuarios y roles» */
+.pestanas {
+  display: flex;
+  gap: var(--esp-1);
+  width: 100%;
+  border-bottom: 1px solid var(--color-borde-suave);
+}
+.pestana {
+  padding: var(--esp-2) var(--esp-4);
+  color: var(--color-texto-suave);
+  font: var(--texto-etiqueta-lg);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.pestana:hover {
+  color: var(--color-texto);
+}
+.pestana--actual {
+  color: var(--color-primario);
+  border-bottom-color: var(--color-primario);
+}
+
+/* Tarjetas de solicitudes */
+.solicitudes h2 {
+  margin: var(--esp-6) 0 var(--esp-3);
+  font: var(--texto-titulo-sm);
+}
+.solicitudes h2:first-child {
+  margin-top: 0;
+}
+.solicitudes__grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--esp-3);
+}
+.solicitud {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md);
+  background: var(--color-tarjeta);
+}
+.solicitud p {
+  margin: 0;
+}
+.solicitud__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
+.solicitud__cabecera h3 {
+  margin: 2px 0 0;
+  font: var(--texto-titulo-sm);
+}
+.solicitud__org {
+  color: var(--color-primario);
+  font: var(--texto-etiqueta-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.solicitud__meta {
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo-md);
+}
+.solicitud__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--color-borde-suave);
+}
+
+/* Formulario de usuario */
+.formulario__seccion--ancha {
+  grid-template-columns: 1fr;
+}
+.opciones-rol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--esp-3);
+}
+.opcion-rol,
+.casilla {
+  display: flex;
+  gap: var(--esp-3);
+  align-items: flex-start;
+  padding: var(--esp-3);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+  cursor: pointer;
+}
+.opcion-rol:has(input:checked),
+.casilla:has(input:checked) {
+  border-color: var(--color-primario);
+  background: var(--color-info-contenedor);
+}
+.opcion-rol:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.opcion-rol > span,
+.casilla > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo-md);
+}
+.opcion-rol strong,
+.casilla strong {
+  color: var(--color-texto);
+}
+.opcion-rol em {
+  color: var(--color-aviso-texto);
+}
+.permisos-usuario .ayuda {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+.tabla--permisos {
+  width: 100%;
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-sm);
+}
+.tabla--permisos tbody th {
+  padding: var(--esp-2) var(--esp-4);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--color-texto);
+  text-align: left;
+  font: var(--texto-etiqueta-lg);
+}
+.tabla--permisos td {
+  padding: var(--esp-2) var(--esp-4);
+}
+.casilla-permiso {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.casilla-permiso__marca {
+  color: var(--color-texto-suave);
+  font: var(--texto-etiqueta-sm);
+}
+.acciones-fila {
+  display: flex;
+  gap: var(--esp-1);
+  align-items: center;
+}
+.campo-error {
+  margin: var(--esp-1) 0 0;
+  color: var(--color-error-texto);
+  font: var(--texto-etiqueta-lg);
+}
+.formulario > .campo-error {
+  margin: 0 var(--esp-6) var(--esp-3);
+}

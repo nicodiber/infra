@@ -21,10 +21,11 @@ export const COLECCIONES = /** @type {const} */ ([
   'ajustes',
   'usuarios',
   'plantillas',
+  'solicitudes',
   'historial',
   'meta',
 ]);
-export const VERSION_ESQUEMA = 1;
+export const VERSION_ESQUEMA = 2; // 2: solicitudes (tanda 1.1, parte B)
 // No usar 'infradoc': es la base de la v0.10, que vive en el mismo sitio (/infra/v0.10/) con otra
 // versión de esquema; compartirla rompería las dos.
 const NOMBRE_BASE = 'infradoc-app';

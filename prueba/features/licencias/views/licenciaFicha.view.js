@@ -1,8 +1,8 @@
 // @ts-check
 /**
  * Ficha de una licencia (HU-LIC-04): datos vigentes por bloques, estado de vencimiento,
- * historial en panel lateral y baja (HU-LIC-05). El Operario ve «Pedir baja» deshabilitado
- * hasta la ola 1 (DU53-A).
+ * historial en panel lateral y baja (HU-LIC-05). El Operario ve «Pedir baja»: crea una
+ * solicitud que aprueba un Admin o un Superadmin (RL06-B).
  */
 import { h } from '../../../shared/utils/h.js';
 import { Boton } from '../../../shared/ui/atoms/Boton.atom.js';
@@ -17,6 +17,7 @@ import { formatearFecha } from '../../../shared/utils/fechas.js';
 import { LICENCIA } from '../model/licencia.campos.js';
 import { ESTADOS, estadoLicencia } from '../services/licenciaEstado.service.js';
 import { datosDeApoyo, rutaBase } from './apoyo.js';
+import { pedirBaja } from '../../solicitudes/views/pedidos.view.js';
 
 /** @typedef {import('../../../app/contexto.js').ContextoVista} ContextoVista */
 
@@ -81,8 +82,12 @@ export async function VistaFichaLicencia(ctx) {
       Boton({
         texto: 'Pedir baja',
         icono: 'borrar',
-        deshabilitado: true,
-        ayuda: 'Disponible en la próxima versión',
+        alHacerClic: () =>
+          pedirBaja(ctx, {
+            coleccion: 'licencias',
+            id: String(lic.id),
+            nombre: String(lic.licencia_producto),
+          }),
       }),
     );
   }

@@ -243,3 +243,12 @@ export function permisosQueNoPuedeDar(
     );
   });
 }
+
+/**
+ * ¿Se administra este usuario desde la pantalla de Usuarios? El Superadmin no (no se crea,
+ * edita ni desactiva desde ahí). Así las vistas no comparan el rol a mano.
+ * @param {Pick<UsuarioPermisos, 'usuario_rol'>} objetivo
+ */
+export function seGestionaComoUsuario(objetivo) {
+  return objetivo.usuario_rol !== 'superadmin';
+}

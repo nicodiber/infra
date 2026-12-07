@@ -189,11 +189,11 @@ function item(m, e, href) {
   }
   if (e.estado === 'sinPermiso') {
     return h(
-      'span',
+      'a',
       {
         class: 'menu-item menu-item--inactivo',
-        'aria-disabled': 'true',
-        title: 'No tenés acceso a este módulo. «Pedir acceso» llega en la próxima versión.',
+        href,
+        title: 'No tenés acceso a este módulo. Entrá para pedir acceso.',
       },
       contenido,
       Icono('candado', { tamano: 16, etiqueta: 'Sin acceso' }),

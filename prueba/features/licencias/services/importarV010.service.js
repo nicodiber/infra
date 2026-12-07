@@ -13,7 +13,7 @@
 import { normalizarTexto } from './licenciaBusqueda.service.js';
 import { ErrorValidacion } from '../../../shared/data/entidad.repo.js';
 
-/** @typedef {import('../../../app/contexto.js').Repos} Repos */
+/** @typedef {Pick<import('../../../app/contexto.js').Repos, 'licencias' | 'proveedores' | 'organizaciones' | 'ajustes'>} Repos */
 /** @typedef {import('../../../shared/core/permisos.js').UsuarioPermisos} Usuario */
 
 /**

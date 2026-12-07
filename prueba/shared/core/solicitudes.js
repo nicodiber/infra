@@ -22,7 +22,9 @@ import { puede, permisosQueNoPuedeDar } from './permisos.js';
  * @property {string} solicitante_id
  * @property {string} organizacion_id
  * @property {Permiso[]} [solicitud_permisos] Para `acceso`.
- * @property {{ coleccion: string, id: string }} [solicitud_objeto] Para `baja` y `credencial`.
+ * @property {{ coleccion: string, id: string, nombre?: string }} [solicitud_objeto] Para `baja` y
+ *   `credencial` (`nombre`: cómo se llamaba al pedirla, para mostrarla).
+ * @property {string | null} [solicitud_nota] Nota de quien resolvió.
  * @property {string} [solicitud_motivo]
  * @property {'pendiente' | 'aprobada' | 'rechazada'} solicitud_estado
  * @property {string} solicitud_pedida_en ISO 8601
