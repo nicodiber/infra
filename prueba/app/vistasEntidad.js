@@ -36,6 +36,9 @@ import { normalizarTexto } from '../features/licencias/services/licenciaBusqueda
  * @property {(ctx: ContextoVista, filas: Registro[]) => Promise<Registro[]>} [completarFilas]
  */
 
+/** «Nueva organización», «Nuevo proveedor». @param {string} nombre */
+const nuevoDe = (nombre) => (/(a|ón)$/i.test(nombre) ? 'Nueva' : 'Nuevo');
+
 /** @param {ConfigEntidad} cfg */
 export function crearVistasEntidad(cfg) {
   const { modelo } = cfg;
@@ -52,7 +55,7 @@ export function crearVistasEntidad(cfg) {
       .sort((a, b) => String(a[cfg.campoNombre]).localeCompare(String(b[cfg.campoNombre])));
     const nuevo = cfg.puede(ctx, 'cargar')
       ? Boton({
-          texto: `Nuevo ${modelo.nombre.toLowerCase()}`,
+          texto: `${nuevoDe(modelo.nombre)} ${modelo.nombre.toLowerCase()}`,
           icono: 'agregar',
           variante: 'primario',
           alHacerClic: () => ctx.ir(`${base}/nuevo`),
@@ -248,7 +251,9 @@ export function crearVistasEntidad(cfg) {
       h(
         'h1',
         null,
-        previo ? `Editar · ${previo[cfg.campoNombre]}` : `Nuevo ${modelo.nombre.toLowerCase()}`,
+        previo
+          ? `Editar · ${previo[cfg.campoNombre]}`
+          : `${nuevoDe(modelo.nombre)} ${modelo.nombre.toLowerCase()}`,
       ),
       form.elemento,
     );

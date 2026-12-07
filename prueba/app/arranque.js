@@ -20,7 +20,7 @@ import { crearRepoAjustes } from '../features/ajustes/services/ajustes.repo.js';
 import { crearMarco } from './marco.js';
 import { crearRouter, parsearHash } from './router.js';
 import { crearRutas } from './rutas.js';
-import { MODULOS_ORGANIZACION, MODULOS_GLOBAL } from './menu.js';
+import { MODULOS_ORGANIZACION, MODULOS_GLOBAL, MODULOS_ADMINISTRACION } from './menu.js';
 import { VistaNoEncontrada } from './vistas.js';
 import { PantallaIngreso } from './Ingreso.js';
 
@@ -84,8 +84,8 @@ async function arrancar() {
   function estado(m, global, cant) {
     if (!m.disponible) return { estado: 'proximamente' };
     const sobre = { grupo: m.grupo, organizacion_id: global ? null : organizacion?.id };
-    if (!puede(sesion.actual(), global ? 'verGlobal' : 'ver', sobre))
-      return { estado: 'sinPermiso' };
+    const accion = global ? 'verGlobal' : (m.accion ?? 'ver');
+    if (!puede(sesion.actual(), accion, sobre)) return { estado: 'sinPermiso' };
     const cantidad = cant[m.id];
     if (cantidad === 0) return { estado: 'vacio' };
     return { estado: 'activo', cantidad };
@@ -116,6 +116,13 @@ async function arrancar() {
       organizacion,
       modulos: MODULOS_ORGANIZACION,
       estadoDe: (m) => estado(m, false, org),
+      // El superadmin tiene Solicitudes y Usuarios en Global; los demás, abajo de su organización.
+      administracion: verGlobal
+        ? []
+        : MODULOS_ADMINISTRACION.filter((m) =>
+            puede(u, m.accion ?? 'ver', { organizacion_id: organizacion?.id }),
+          ),
+      estadoAdministracionDe: (m) => estado(m, false, org),
       global: verGlobal ? MODULOS_GLOBAL : null,
       estadoGlobalDe: (m) => estado(m, true, glob),
     });
@@ -155,7 +162,8 @@ async function arrancar() {
       {
         patron: '/',
         vista: async () => {
-          const id = await organizacionPorDefecto();
+          // Inicio del Superadmin = Organizaciones (Stitch orgs_organizaciones_superadmin).
+          const id = puede(sesion.actual(), 'verGlobal') ? null : await organizacionPorDefecto();
           location.replace(id ? `#/org/${id}/inicio` : '#/global/organizaciones');
           return h('div');
         },

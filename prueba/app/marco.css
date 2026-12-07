@@ -167,8 +167,10 @@ a.menu-item:hover {
   font: var(--texto-mono-sm);
 }
 
-/* Escritorio: menú compacto (solo íconos) que se despliega encima del contenido al apoyar el
-   mouse o al entrar con el teclado. No empuja la pantalla: no se mueve lo que estás mirando. */
+/* Escritorio: menú compacto (solo íconos) que se despliega ENCIMA del contenido al apoyar el
+   mouse o al entrar con el teclado (clase --abierto, la pone marco.js). No mueve nada: ni el
+   contenido ni los propios ítems, que tienen la misma altura plegados y desplegados. La altura
+   de cada ítem se reparte según la pantalla para que entren todos sin scrollear. */
 @media (min-width: 1024px) {
   .marco {
     grid-template-columns: var(--ancho-riel, 80px) 1fr;
@@ -181,6 +183,11 @@ a.menu-item:hover {
     display: none;
   }
   .marco__menu {
+    --alto-item: clamp(
+      18px,
+      calc((100vh - 114px - var(--menu-secciones, 2) * 22px) / var(--menu-items, 20)),
+      36px
+    );
     position: fixed;
     top: 0;
     bottom: 0;
@@ -190,25 +197,54 @@ a.menu-item:hover {
     padding: var(--esp-3) var(--esp-2);
     background: var(--color-tarjeta);
     overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
     transition:
       width var(--mov-estado),
       box-shadow var(--mov-estado);
   }
-  .marco__menu:hover,
-  .marco__menu:focus-within {
-    width: var(--ancho-menu);
+  .marco__menu--abierto {
+    width: max(var(--ancho-menu), 272px);
     box-shadow: var(--sombra-flotante);
   }
-  .marco__menu:not(:hover, :focus-within) .menu-marca {
-    align-items: center;
-    margin-inline: 0;
+  .menu-marca {
+    height: 76px;
+    margin: 0 0 var(--esp-2);
+    padding: var(--esp-1) var(--esp-2);
+    box-sizing: border-box;
   }
-  .marco__menu:not(:hover, :focus-within) .menu-item {
+  .marco__menu:not(.marco__menu--abierto) .menu-marca {
+    align-items: center;
+  }
+  .menu-seccion + .menu-seccion {
+    margin-top: 0;
+  }
+  /* Título de sección: misma altura siempre; plegado es solo una línea. */
+  .menu-seccion__titulo {
+    height: 22px;
+    margin: 0;
+    padding: 6px var(--esp-3) 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .marco__menu:not(.marco__menu--abierto) .menu-seccion__titulo {
+    color: transparent;
+    background: linear-gradient(var(--color-borde-suave), var(--color-borde-suave)) center / 70% 1px
+      no-repeat;
+  }
+  .menu-item {
+    height: var(--alto-item);
+    min-height: 0;
+    white-space: nowrap;
+  }
+  .marco__menu:not(.marco__menu--abierto) .menu-item {
     justify-content: center;
     padding: 0;
   }
   /* Compacto: el nombre queda para lectores de pantalla; se ocultan cantidades y marcas. */
-  .marco__menu:not(:hover, :focus-within) .menu-item__texto {
+  .marco__menu:not(.marco__menu--abierto) .menu-item__texto {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -216,21 +252,10 @@ a.menu-item:hover {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .marco__menu:not(:hover, :focus-within) .menu-item__cantidad,
-  .marco__menu:not(:hover, :focus-within) .menu-item__marca,
-  .marco__menu:not(:hover, :focus-within) .menu-item > .icono:not(:first-child) {
+  .marco__menu:not(.marco__menu--abierto) .menu-item__cantidad,
+  .marco__menu:not(.marco__menu--abierto) .menu-item__marca,
+  .marco__menu:not(.marco__menu--abierto) .menu-item > .icono:not(:first-child) {
     display: none;
-  }
-  .marco__menu:not(:hover, :focus-within) .menu-seccion__titulo {
-    height: 1px;
-    margin: var(--esp-3) var(--esp-2);
-    overflow: hidden;
-    background: var(--color-borde-suave);
-    color: transparent;
-  }
-  .menu-item {
-    min-height: 40px;
-    white-space: nowrap;
   }
   .menu-item--actual {
     background: var(--color-primario);
@@ -311,4 +336,53 @@ a.menu-item:hover {
   border-radius: var(--radio-sm);
   background: var(--color-superficie-alta);
   color: var(--color-texto);
+}
+
+/* Accesos en tarjetas (Catálogos en el inicio del Superadmin) */
+.accesos {
+  margin-top: var(--esp-8, 32px);
+}
+.accesos__titulo {
+  margin: 0 0 var(--esp-1);
+  font: var(--texto-titulo-sm);
+}
+.accesos__ayuda {
+  margin: 0 0 var(--esp-3);
+  color: var(--color-texto-suave);
+}
+.accesos__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.acceso {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio-md, 8px);
+  background: var(--color-tarjeta);
+}
+.acceso > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.acceso__detalle {
+  color: var(--color-texto-suave);
+  font: var(--texto-cuerpo-md);
+}
+.acceso--inactivo {
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}
+.acceso__marca {
+  font: var(--texto-etiqueta-sm);
+  color: var(--color-texto-suave);
+  white-space: nowrap;
 }

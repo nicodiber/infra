@@ -29,8 +29,10 @@ export async function VistaLicencias(ctx) {
   const apoyo = await datosDeApoyo(ctx);
   const filtroOrg = global ? (filtros.org ?? '') : organizacion.id;
   const verBajas = filtros.estado === 'baja';
-  // TF84: «Todas» muestra también las dadas de baja. Sin filtro se ven las «Activas».
-  const verTodas = filtros.estado === 'todas';
+  // «Todas» (también las dadas de baja, TF84) es el filtro predeterminado (prueba de la
+  // v0.12.1); «Activas» deja afuera las dadas de baja.
+  const verTodas = !filtros.estado || filtros.estado === 'todas';
+  const verActivas = filtros.estado === 'activas';
 
   const todas = await ctx.repos.licencias.listar(usuario, {
     organizacion_id: filtroOrg || undefined,
@@ -51,7 +53,7 @@ export async function VistaLicencias(ctx) {
         ? true
         : verBajas
           ? Boolean(l.baja)
-          : !l.baja && (!claveFiltro || l._estado === claveFiltro),
+          : !l.baja && (verActivas || !claveFiltro || l._estado === claveFiltro),
     ),
     filtros.q ?? '',
     apoyo.nombresProveedor,
@@ -86,8 +88,8 @@ export async function VistaLicencias(ctx) {
       alHacerClic: () => filtrar({ estado: v }),
     });
   const chips = [
-    chip('Todas', cuenta.todas, 'todas'),
-    chip('Activas', cuenta.activas, ''),
+    chip('Todas', cuenta.todas, ''),
+    chip('Activas', cuenta.activas, 'activas'),
     ...Object.entries(ESTADOS).map(([k, e]) =>
       chip(e.plural, cuenta[/** @type {ClaveEstado} */ (k)], e.url, e.etiqueta),
     ),
@@ -192,16 +194,9 @@ export async function VistaLicencias(ctx) {
         alElegirFila: (f) => ctx.ir(`${base}/${f.id}`),
       });
 
+  // «Importar de la v0.10» se sacó de la interfaz (prueba de la v0.12.1): el importador sigue
+  // en el código y en la ruta /global/licencias/importar, sin botón.
   const acciones = [nueva];
-  if (global && puede(usuario, 'verGlobal')) {
-    acciones.unshift(
-      Boton({
-        texto: 'Importar de la v0.10',
-        icono: 'abajo',
-        alHacerClic: () => ctx.ir('/global/licencias/importar'),
-      }),
-    );
-  }
   return Listado({
     titulo: global ? 'Licencias de software · Global' : 'Licencias de software',
     descripcion: global

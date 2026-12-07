@@ -33,13 +33,22 @@
   border-bottom: 0;
 }
 
-.tabla__fila--accion {
-  cursor: pointer;
+/* Filas intercaladas (gris claro) y resaltado azul claro de la paleta al pasar el mouse, como
+   en Stitch (bg-info-container). El texto sigue siendo el oscuro: contraste > 12:1 en ambos. */
+.tabla tbody tr {
   transition: background-color var(--mov-estado);
 }
-.tabla__fila--accion:hover,
+.tabla tbody tr:nth-child(even) {
+  background: var(--color-superficie-baja);
+}
+.tabla tbody tr:hover {
+  background: var(--color-info-contenedor);
+}
+.tabla__fila--accion {
+  cursor: pointer;
+}
 .tabla__fila--accion:focus-visible {
-  background: var(--color-superficie-alta);
+  background: var(--color-info-contenedor);
 }
 
 .tabla__mono {

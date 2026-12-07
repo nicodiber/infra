@@ -25,14 +25,17 @@ import { AvisoSinConexion } from './AvisoSinConexion.js';
  * @property {{ id: string, nombre: string } | null} organizacion Organización actual.
  * @property {ModuloMenu[]} modulos
  * @property {(m: ModuloMenu) => EstadoModulo} estadoDe
+ * @property {ModuloMenu[]} [administracion] Abajo: Solicitudes y Usuarios de la organización.
+ * @property {(m: ModuloMenu) => EstadoModulo} [estadoAdministracionDe]
  * @property {ModuloMenu[] | null} global null si el usuario no ve el menú Global.
  * @property {(m: ModuloMenu) => EstadoModulo} [estadoGlobalDe]
  */
 
 /** Crea el marco vacío. */
 export function crearMarco() {
-  // Menú lateral (Stitch): compacto con la marca, la versión y el ícono de cada módulo; al pasar
-  // el mouse (o con el teclado) se despliega con ícono + nombre, por encima del contenido.
+  // Menú lateral (Stitch): compacto con la marca, la versión y el ícono de cada módulo. Al
+  // pasar el mouse (o con el teclado) se despliega ENCIMA del contenido, sin mover nada: los
+  // ítems tienen la misma altura en los dos estados. Al elegir un ítem se pliega enseguida.
   const version = document.querySelector('meta[name="version"]')?.getAttribute('content') ?? '';
   const secciones = h('div', { class: 'marco__secciones' });
   const menu = h(
@@ -47,6 +50,22 @@ export function crearMarco() {
     ),
     secciones,
   );
+  const abrir = () => menu.classList.add('marco__menu--abierto');
+  const plegar = () => menu.classList.remove('marco__menu--abierto');
+  menu.addEventListener('mouseenter', abrir);
+  menu.addEventListener('mouseleave', plegar);
+  // Con el teclado se abre al entrar con Tab; un clic con el mouse no lo reabre.
+  menu.addEventListener('focusin', () => {
+    if (menu.matches(':focus-visible, :has(:focus-visible)')) abrir();
+  });
+  menu.addEventListener('focusout', (e) => {
+    if (!menu.contains(/** @type {Node | null} */ (e.relatedTarget))) plegar();
+  });
+  menu.addEventListener('click', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('a[href]')) return;
+    plegar();
+    /** @type {HTMLElement | null} */ (document.activeElement)?.blur?.();
+  });
   const zonaCabecera = h('div', { class: 'marco__acciones' });
   const titulo = h('span', { class: 'marco__organizacion' });
   const contenido = h('main', { class: 'marco__contenido', id: 'contenido', tabindex: -1 });
@@ -86,6 +105,19 @@ export function crearMarco() {
       const base = op.organizacion ? `#/org/${encodeURIComponent(op.organizacion.id)}` : null;
       /** @type {HTMLElement[]} */
       const lista = [];
+      /** @type {(m: ModuloMenu) => EstadoModulo} */
+      const activo = () => ({ estado: 'activo' });
+      let cantidad = 0;
+      if (op.global) {
+        const estadoGlobal = op.estadoGlobalDe ?? activo;
+        lista.push(
+          seccion(
+            'Global',
+            op.global.map((m) => item(m, estadoGlobal(m), `#/global/${m.id}`)),
+          ),
+        );
+        cantidad += op.global.length;
+      }
       if (base) {
         lista.push(
           seccion(
@@ -93,17 +125,22 @@ export function crearMarco() {
             op.modulos.map((m) => item(m, op.estadoDe(m), `${base}/${m.id}`)),
           ),
         );
+        cantidad += op.modulos.length;
+        const adm = op.administracion ?? [];
+        if (adm.length) {
+          const estadoAdm = op.estadoAdministracionDe ?? activo;
+          lista.push(
+            seccion(
+              'Administración',
+              adm.map((m) => item(m, estadoAdm(m), `${base}/${m.id}`)),
+            ),
+          );
+          cantidad += adm.length;
+        }
       }
-      if (op.global) {
-        /** @type {(m: ModuloMenu) => EstadoModulo} */
-        const estadoGlobal = op.estadoGlobalDe ?? (() => ({ estado: 'activo' }));
-        lista.push(
-          seccion(
-            'Global',
-            op.global.map((m) => item(m, estadoGlobal(m), `#/global/${m.id}`)),
-          ),
-        );
-      }
+      // La altura de cada ítem se reparte según la pantalla, para no tener que scrollear.
+      menu.style.setProperty('--menu-items', String(cantidad));
+      menu.style.setProperty('--menu-secciones', String(lista.length));
       secciones.replaceChildren(...lista);
     },
     /** Resalta el ítem cuyo enlace es el comienzo de la ruta actual. @param {string} ruta */

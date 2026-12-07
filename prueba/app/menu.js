@@ -1,62 +1,76 @@
 // @ts-check
 /**
- * Definición del menú: un único menú plano por organización y uno Global aparte (DV02-B).
- * Cada módulo dice a qué grupo de permisos pertenece (MP41-A; la asignación es una lectura de
- * las olas, Abierto en docs/permisos.md). `disponible: false` = «Próximamente» (CN41-A).
+ * Definición del menú, con los ítems del sidebar de Stitch (corrección de la prueba de la
+ * v0.12.1): Global aparte (DV02-B), los módulos de la organización y, abajo, Solicitudes y
+ * Usuarios. Cada módulo dice qué grupo de permisos lo habilita (MP41-A, MG82-A).
+ * `disponible: false` = «Próximamente» (CN41-A).
  */
 
 /** @typedef {import('../shared/core/permisos.js').Grupo} Grupo */
+/** @typedef {import('../shared/core/permisos.js').Accion} Accion */
 
 /**
  * @typedef {object} ModuloMenu
  * @property {string} id También es el segmento de la URL.
  * @property {string} titulo
  * @property {string} icono
- * @property {Grupo | null} grupo null = siempre visible (Inicio).
+ * @property {Grupo | null} grupo null = sin grupo (Inicio, Solicitudes, Usuarios).
  * @property {boolean} disponible
+ * @property {Accion} [accion] Acción que habilita el módulo, si no es «ver» (Usuarios:
+ *   `gestionarUsuarios`; quedan fuera de los grupos, MG63-A).
  */
 
+/** @param {string} id @param {string} titulo @param {string} icono @param {Grupo | null} grupo */
+const prox = (id, titulo, icono, grupo) => ({ id, titulo, icono, grupo, disponible: false });
+
+/** Módulos de una organización, en el orden del sidebar de Stitch. */
 /** @type {ModuloMenu[]} */
 export const MODULOS_ORGANIZACION = [
-  { id: 'inicio', titulo: 'Inicio', icono: 'inicio', grupo: null, disponible: true },
-  { id: 'licencias', titulo: 'Licencias', icono: 'licencia', grupo: 'licencias', disponible: true },
+  { id: 'inicio', titulo: 'Inicio', icono: 'tablero', grupo: null, disponible: true },
+  prox('sedes', 'Sedes', 'ubicacion', 'ubicacion'),
+  prox('salas', 'Salas', 'sala', 'ubicacion'),
+  prox('racks', 'Racks', 'racks', 'ubicacion'),
+  prox('isp', 'Enlaces ISP', 'global', 'red'),
+  prox('red', 'Red y puertos', 'red', 'red'),
+  prox('vlans', 'VLANs', 'vlan', 'red'),
+  prox('servidores', 'Servidores', 'almacenamiento', 'equipos'),
   {
     id: 'proveedores',
     titulo: 'Proveedores',
-    icono: 'proveedor',
+    icono: 'empresa',
     grupo: 'licencias',
     disponible: true,
   },
+  prox('personas', 'Personas', 'grupo', 'personas'),
+  prox('equipos', 'Equipos', 'pc', 'equipos'),
+  prox('impresoras', 'Impresoras', 'impresora', 'equipos'),
+  prox('camaras', 'Cámaras y NVR', 'camara', 'equipos'),
+  prox('servicios', 'Dominios y servicios', 'dominio', 'licencias'),
   {
-    id: 'sedes',
-    titulo: 'Sedes y salas',
-    icono: 'edificio',
-    grupo: 'ubicacion',
-    disponible: false,
+    id: 'licencias',
+    titulo: 'Licencias',
+    icono: 'verificado',
+    grupo: 'licencias',
+    disponible: true,
   },
-  { id: 'racks', titulo: 'Racks', icono: 'rack', grupo: 'ubicacion', disponible: false },
-  { id: 'red', titulo: 'Red', icono: 'red', grupo: 'red', disponible: false },
+  prox('credenciales', 'Credenciales', 'llave', 'accesos'),
+  prox('configuraciones', 'Configuraciones', 'configuracion', 'equipos'),
+];
+
+/**
+ * Abajo del menú (Stitch): Solicitudes y Usuarios. Fuera de los grupos (MG63-A): Solicitudes
+ * la ve cualquiera (el Operario, solo las suyas); Usuarios, solo quien gestiona usuarios.
+ * @type {ModuloMenu[]}
+ */
+export const MODULOS_ADMINISTRACION = [
+  { id: 'solicitudes', titulo: 'Solicitudes', icono: 'bandeja', grupo: null, disponible: false },
   {
-    id: 'servidores',
-    titulo: 'Servidores',
-    icono: 'servidor',
-    grupo: 'equipos',
+    id: 'usuarios',
+    titulo: 'Usuarios',
+    icono: 'usuarios',
+    grupo: null,
     disponible: false,
-  },
-  { id: 'personas', titulo: 'Personas', icono: 'persona', grupo: 'personas', disponible: false },
-  {
-    id: 'credenciales',
-    titulo: 'Credenciales',
-    icono: 'candado',
-    grupo: 'accesos',
-    disponible: false,
-  },
-  {
-    id: 'procedimientos',
-    titulo: 'Procedimientos',
-    icono: 'libro',
-    grupo: 'conocimiento',
-    disponible: false,
+    accion: 'gestionarUsuarios',
   },
 ];
 
@@ -66,11 +80,13 @@ export const MODULOS_GLOBAL = [
   {
     id: 'organizaciones',
     titulo: 'Organizaciones',
-    icono: 'edificio',
+    icono: 'organizaciones',
     grupo: null,
     disponible: true,
   },
-  { id: 'licencias', titulo: 'Licencias', icono: 'licencia', grupo: null, disponible: true },
+  { id: 'licencias', titulo: 'Licencias', icono: 'verificado', grupo: null, disponible: true },
+  { id: 'solicitudes', titulo: 'Solicitudes', icono: 'bandeja', grupo: null, disponible: false },
+  { id: 'usuarios', titulo: 'Usuarios', icono: 'usuarios', grupo: null, disponible: false },
+  { id: 'catalogos', titulo: 'Catálogos', icono: 'cable', grupo: null, disponible: false },
   { id: 'ajustes', titulo: 'Ajustes', icono: 'ajustes', grupo: null, disponible: true },
-  { id: 'catalogos', titulo: 'Catálogos', icono: 'libro', grupo: null, disponible: false },
 ];
