@@ -58,7 +58,7 @@ export function Formulario(op) {
       h(
         'div',
         { class: 'formulario__acciones' },
-        Boton({ texto: 'Cancelar', variante: 'texto', alHacerClic: () => op.alCancelar() }),
+        Boton({ texto: 'Cancelar', alHacerClic: () => op.alCancelar() }),
         Boton({ texto: op.textoGuardar ?? 'Guardar', variante: 'primario', tipo: 'submit' }),
       ),
     )
@@ -159,12 +159,32 @@ export function Formulario(op) {
     );
   }
 
+  // Un solo guardado a la vez: un doble clic no crea dos registros.
+  let enviando = false;
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (enviando) return;
     const limpios = normalizar(modelo, valores);
     errores = validar(modelo, limpios);
-    if (Object.keys(errores).length === 0) errores = (await op.alGuardar(limpios)) ?? {};
-    else Object.assign(valores, limpios);
+    if (Object.keys(errores).length === 0) {
+      enviando = true;
+      const botones = [...form.querySelectorAll('button[type="submit"]')];
+      botones.forEach((b) => b.setAttribute('disabled', ''));
+      try {
+        errores = (await op.alGuardar(limpios)) ?? {};
+      } catch (error) {
+        // Cualquier otro problema (conflicto, permiso, almacenamiento) se muestra; no se pierde.
+        aviso.hidden = false;
+        aviso.textContent =
+          error instanceof Error && error.message
+            ? `No se pudo guardar: ${error.message}`
+            : 'No se pudo guardar. Probá de nuevo.';
+        return;
+      } finally {
+        enviando = false;
+        botones.forEach((b) => b.removeAttribute('disabled'));
+      }
+    } else Object.assign(valores, limpios);
     const cantidad = Object.keys(errores).length;
     if (cantidad === 0) {
       guardado = true;

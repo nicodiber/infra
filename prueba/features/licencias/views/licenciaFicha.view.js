@@ -9,7 +9,7 @@ import { Boton } from '../../../shared/ui/atoms/Boton.atom.js';
 import { Campo } from '../../../shared/ui/atoms/Campo.atom.js';
 import { EtiquetaEstado } from '../../../shared/ui/atoms/EtiquetaEstado.atom.js';
 import { CampoConEtiqueta } from '../../../shared/ui/molecules/CampoConEtiqueta.molecule.js';
-import { abrirModal } from '../../../shared/ui/organisms/Modal.organism.js';
+import { abrirModal, confirmar } from '../../../shared/ui/organisms/Modal.organism.js';
 import { abrirHistorial } from '../../../shared/ui/organisms/PanelHistorial.organism.js';
 import { Ficha } from '../../../shared/ui/templates/Ficha.template.js';
 import { puede } from '../../../shared/core/permisos.js';
@@ -83,6 +83,55 @@ export async function VistaFichaLicencia(ctx) {
         icono: 'borrar',
         deshabilitado: true,
         ayuda: 'Disponible en la próxima versión',
+      }),
+    );
+  }
+
+  if (lic.baja && puede(usuario, 'reactivar', sobre)) {
+    acciones.push(
+      Boton({
+        texto: 'Reactivar',
+        icono: 'check',
+        variante: 'primario',
+        alHacerClic: async () => {
+          const ok = await confirmar({
+            titulo: '¿Reactivar esta licencia?',
+            mensaje: `«${lic.licencia_producto}» vuelve a contarse en los filtros. La reactivación queda en el historial.`,
+            confirmar: 'Reactivar',
+          });
+          if (!ok) return;
+          await repos.licencias.reactivar(usuario, String(lic.id));
+          ctx.registrar('licencias_reactivar');
+          await ctx.alCambiarDatos();
+          await ctx.redibujar();
+        },
+      }),
+    );
+  }
+  // Eliminación definitiva (RN-2, BC22-A): solo Superadmin, con confirmación y registro.
+  if (puede(usuario, 'eliminar', sobre)) {
+    acciones.push(
+      Boton({
+        texto: 'Eliminar definitivamente',
+        icono: 'borrar',
+        variante: 'peligro',
+        alHacerClic: async () => {
+          const ok = await confirmar({
+            titulo: '¿Eliminar definitivamente esta licencia?',
+            mensaje: `«${lic.licencia_producto}» se borra y NO se puede recuperar. Queda registrado quién la eliminó y cuándo. Si solo dejó de usarse, mejor «Dar de baja».`,
+            confirmar: 'Eliminar definitivamente',
+            cancelar: 'No eliminar',
+            peligro: true,
+          });
+          if (!ok) return;
+          await repos.licencias.eliminar(usuario, String(lic.id), {
+            confirmado: true,
+            resumen: String(lic.licencia_producto),
+          });
+          ctx.registrar('licencias_eliminar');
+          await ctx.alCambiarDatos();
+          ctx.ir(base);
+        },
       }),
     );
   }

@@ -5,6 +5,7 @@
  */
 import { h } from '../shared/utils/h.js';
 import { Select } from '../shared/ui/atoms/Select.atom.js';
+import { Boton } from '../shared/ui/atoms/Boton.atom.js';
 import { crearAlmacen, motorIndexedDB } from '../shared/data/almacen.js';
 import { cargarDemo, demoCargada } from '../shared/data/demo.js';
 import { ejecutarMigraciones } from '../shared/core/migraciones.js';
@@ -17,10 +18,11 @@ import { crearRepoProveedores } from '../features/proveedores/services/proveedor
 import { crearRepoOrganizaciones } from '../features/organizaciones/services/organizaciones.repo.js';
 import { crearRepoAjustes } from '../features/ajustes/services/ajustes.repo.js';
 import { crearMarco } from './marco.js';
-import { crearRouter } from './router.js';
+import { crearRouter, parsearHash } from './router.js';
 import { crearRutas } from './rutas.js';
 import { MODULOS_ORGANIZACION, MODULOS_GLOBAL } from './menu.js';
 import { VistaNoEncontrada } from './vistas.js';
+import { PantallaIngreso } from './Ingreso.js';
 
 /** @typedef {import('./menu.js').ModuloMenu} ModuloMenu */
 /** @typedef {import('./marco.js').EstadoModulo} EstadoModulo */
@@ -42,6 +44,11 @@ async function arrancar() {
     ajustes: crearRepoAjustes(almacen),
   };
   const sesion = crearSesion({ preferencias: localStorage });
+  // Ingreso ficticio de la demo (OL70-B): sin usuario elegido, primero la pantalla de ingreso.
+  if (!sesion.ingresado()) {
+    document.body.replaceChildren(PantallaIngreso(sesion, () => location.reload()));
+    return;
+  }
   iniciarMetricas({ rol: () => sesion.actual().usuario_rol });
   const marco = crearMarco();
   document.body.replaceChildren(marco.elemento);
@@ -93,6 +100,9 @@ async function arrancar() {
     const glob = {};
     if (organizacion) {
       const id = organizacion.id;
+      // Si la renombraron, el menú y la cabecera muestran el nombre nuevo.
+      const r = await repos.organizaciones.obtener(u, id);
+      if (r) organizacion.nombre = String(r.organizacion_nombre);
       if (puede(u, 'ver', { grupo: 'gente', organizacion_id: id })) {
         org.licencias = (await repos.licencias.listar(u, { organizacion_id: id })).length;
         org.proveedores = (await repos.proveedores.listar(u, { organizacion_id: id })).length;
@@ -109,6 +119,7 @@ async function arrancar() {
       global: verGlobal ? MODULOS_GLOBAL : null,
       estadoGlobalDe: (m) => estado(m, true, glob),
     });
+    marco.marcarActivo(parsearHash(location.hash).ruta); // el menú nuevo conserva la marca
   }
 
   /**
@@ -132,6 +143,7 @@ async function arrancar() {
       proteger: (fn) => router.proteger(fn),
       alCambiarDatos: dibujarMenu,
       registrar,
+      redibujar: () => router.redibujar(),
     };
   }
 
@@ -171,6 +183,16 @@ async function arrancar() {
         opciones: sesion.usuarios.map((u) => ({ valor: u.id, texto: u.usuario_nombre })),
         alCambiar: (id) => sesion.cambiar(id),
       }),
+      Boton({
+        texto: 'Salir',
+        icono: 'salir',
+        variante: 'texto',
+        alHacerClic: () => {
+          sesion.salir();
+          location.hash = '#/';
+          location.reload();
+        },
+      }),
     ),
   );
   sesion.alCambiar(async (u) => {
@@ -189,7 +211,8 @@ async function arrancar() {
     if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
     e.preventDefault();
     const destino = organizacion ? `#/org/${organizacion.id}/licencias` : '#/global/licencias';
-    if (!location.hash.startsWith(destino)) location.hash = destino;
+    // Desde una ficha o un formulario también va al listado (la ruta exacta, no el prefijo).
+    if (parsearHash(location.hash).ruta !== destino.slice(1)) location.hash = destino;
     setTimeout(
       () => /** @type {HTMLElement | null} */ (document.querySelector('[data-busqueda]'))?.focus(),
       150,

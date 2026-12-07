@@ -139,6 +139,109 @@ a.menu-item:hover {
   outline: none;
 }
 
+/* Marca del menú (Stitch): SINET · Infradoc · versión */
+.menu-marca {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0 var(--esp-1) var(--esp-4);
+  padding: var(--esp-1) var(--esp-2);
+  text-decoration: none;
+}
+.menu-marca__empresa {
+  color: var(--color-primario);
+  font: var(--texto-etiqueta-sm);
+  letter-spacing: 0.08em;
+}
+.menu-marca__nombre {
+  color: var(--color-texto);
+  font: var(--texto-titulo-sm);
+  font-size: 17px;
+}
+.menu-marca__version {
+  padding: 1px 8px;
+  border-radius: var(--radio-pildora);
+  background: var(--color-info-contenedor);
+  color: var(--color-info-texto);
+  font: var(--texto-mono-sm);
+}
+
+/* Escritorio: menú compacto (solo íconos) que se despliega encima del contenido al apoyar el
+   mouse o al entrar con el teclado. No empuja la pantalla: no se mueve lo que estás mirando. */
+@media (min-width: 1024px) {
+  .marco {
+    grid-template-columns: var(--ancho-riel, 80px) 1fr;
+    grid-template-areas:
+      'menu cabecera'
+      'menu aviso'
+      'menu contenido';
+  }
+  .marco__cabecera .marco__marca {
+    display: none;
+  }
+  .marco__menu {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    width: var(--ancho-riel, 80px);
+    padding: var(--esp-3) var(--esp-2);
+    background: var(--color-tarjeta);
+    overflow-x: hidden;
+    transition:
+      width var(--mov-estado),
+      box-shadow var(--mov-estado);
+  }
+  .marco__menu:hover,
+  .marco__menu:focus-within {
+    width: var(--ancho-menu);
+    box-shadow: var(--sombra-flotante);
+  }
+  .marco__menu:not(:hover, :focus-within) .menu-marca {
+    align-items: center;
+    margin-inline: 0;
+  }
+  .marco__menu:not(:hover, :focus-within) .menu-item {
+    justify-content: center;
+    padding: 0;
+  }
+  /* Compacto: el nombre queda para lectores de pantalla; se ocultan cantidades y marcas. */
+  .marco__menu:not(:hover, :focus-within) .menu-item__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .marco__menu:not(:hover, :focus-within) .menu-item__cantidad,
+  .marco__menu:not(:hover, :focus-within) .menu-item__marca,
+  .marco__menu:not(:hover, :focus-within) .menu-item > .icono:not(:first-child) {
+    display: none;
+  }
+  .marco__menu:not(:hover, :focus-within) .menu-seccion__titulo {
+    height: 1px;
+    margin: var(--esp-3) var(--esp-2);
+    overflow: hidden;
+    background: var(--color-borde-suave);
+    color: transparent;
+  }
+  .menu-item {
+    min-height: 40px;
+    white-space: nowrap;
+  }
+  .menu-item--actual {
+    background: var(--color-primario);
+    color: var(--color-sobre-primario);
+    box-shadow: none;
+  }
+  a.menu-item--actual:hover {
+    background: var(--color-primario);
+  }
+}
+
 /* Celular y tableta: el menú pasa a ser un cajón plegable */
 @media (max-width: 1023px) {
   .marco {
@@ -167,6 +270,9 @@ a.menu-item:hover {
   .marco__organizacion {
     display: none;
   }
+  .menu-marca {
+    display: none;
+  }
 }
 
 .selector-sesion {
@@ -184,7 +290,20 @@ a.menu-item:hover {
 .enlace-volver {
   display: inline-block;
   margin-bottom: var(--esp-2);
-  color: var(--color-texto-suave);
+  color: var(--color-primario);
+  font: var(--texto-etiqueta-lg);
+  text-decoration: none;
+}
+.enlace-volver:hover {
+  text-decoration: underline;
+}
+
+/* Formularios, fichas y pasos sueltos («+ Nueva …», importar) centrados en la pantalla. */
+.marco__contenido section:has(> .formulario),
+.marco__contenido .ficha {
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
 }
 .aviso-baja {
   margin: 0;

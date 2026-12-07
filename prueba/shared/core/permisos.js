@@ -56,7 +56,7 @@ export const NIVELES = ['ver', 'cargar', 'verCredenciales'];
  */
 
 /**
- * @typedef {'ver' | 'cargar' | 'darBaja' | 'eliminar' | 'verCredenciales' | 'verGlobal'
+ * @typedef {'ver' | 'cargar' | 'darBaja' | 'reactivar' | 'eliminar' | 'verCredenciales' | 'verGlobal'
  *   | 'gestionarUsuarios' | 'aprobarAdmin'} Accion
  */
 
@@ -133,6 +133,9 @@ export function permisosEfectivos(usuario, plantillas) {
   return efectivos;
 }
 
+/** Acciones que solo tienen sentido sobre una organización concreta. */
+const ACCIONES_CON_ORGANIZACION = new Set(['darBaja', 'reactivar', 'gestionarUsuarios']);
+
 /**
  * Pregunta única de permisos: ¿este usuario puede hacer esta acción?
  * @param {UsuarioPermisos | null | undefined} usuario
@@ -148,6 +151,9 @@ export function puede(usuario, accion, sobre = {}, plantillas = PLANTILLAS_INICI
 
   // Admin y operario: solo su organización (RL02-B, CC03-A).
   if (sobre.organizacion_id && sobre.organizacion_id !== usuario.organizacion_id) return false;
+  // Lo que actúa sobre datos o usuarios de una organización exige saber cuál es: sin
+  // organización no se asume la propia.
+  if (ACCIONES_CON_ORGANIZACION.has(accion) && !sobre.organizacion_id) return false;
   if (accion === 'verGlobal' || accion === 'eliminar' || accion === 'aprobarAdmin') return false;
 
   const grupo = sobre.grupo ?? null;
@@ -156,7 +162,7 @@ export function puede(usuario, accion, sobre = {}, plantillas = PLANTILLAS_INICI
 
   if (usuario.usuario_rol === 'admin') {
     if (accion === 'verCredenciales') return tiene('verCredenciales'); // CR01-B
-    return true; // ver, cargar, darBaja, gestionarUsuarios en su organización
+    return true; // ver, cargar, darBaja, reactivar, gestionarUsuarios en su organización
   }
 
   // Operario

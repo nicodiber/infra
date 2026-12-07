@@ -31,7 +31,22 @@ import { AvisoSinConexion } from './AvisoSinConexion.js';
 
 /** Crea el marco vacío. */
 export function crearMarco() {
-  const menu = h('nav', { class: 'marco__menu', 'aria-label': 'Menú principal' });
+  // Menú lateral (Stitch): compacto con la marca, la versión y el ícono de cada módulo; al pasar
+  // el mouse (o con el teclado) se despliega con ícono + nombre, por encima del contenido.
+  const version = document.querySelector('meta[name="version"]')?.getAttribute('content') ?? '';
+  const secciones = h('div', { class: 'marco__secciones' });
+  const menu = h(
+    'nav',
+    { class: 'marco__menu', 'aria-label': 'Menú principal' },
+    h(
+      'a',
+      { class: 'menu-marca', href: '#/', title: 'Ir al inicio' },
+      h('span', { class: 'menu-marca__empresa' }, 'SINET'),
+      h('span', { class: 'menu-marca__nombre' }, 'Infradoc'),
+      version ? h('span', { class: 'menu-marca__version' }, version) : null,
+    ),
+    secciones,
+  );
   const zonaCabecera = h('div', { class: 'marco__acciones' });
   const titulo = h('span', { class: 'marco__organizacion' });
   const contenido = h('main', { class: 'marco__contenido', id: 'contenido', tabindex: -1 });
@@ -70,9 +85,9 @@ export function crearMarco() {
       titulo.textContent = op.organizacion?.nombre ?? '';
       const base = op.organizacion ? `#/org/${encodeURIComponent(op.organizacion.id)}` : null;
       /** @type {HTMLElement[]} */
-      const secciones = [];
+      const lista = [];
       if (base) {
-        secciones.push(
+        lista.push(
           seccion(
             op.organizacion?.nombre ?? 'Organización',
             op.modulos.map((m) => item(m, op.estadoDe(m), `${base}/${m.id}`)),
@@ -82,14 +97,14 @@ export function crearMarco() {
       if (op.global) {
         /** @type {(m: ModuloMenu) => EstadoModulo} */
         const estadoGlobal = op.estadoGlobalDe ?? (() => ({ estado: 'activo' }));
-        secciones.push(
+        lista.push(
           seccion(
             'Global',
             op.global.map((m) => item(m, estadoGlobal(m), `#/global/${m.id}`)),
           ),
         );
       }
-      menu.replaceChildren(...secciones);
+      secciones.replaceChildren(...lista);
     },
     /** Resalta el ítem cuyo enlace es el comienzo de la ruta actual. @param {string} ruta */
     marcarActivo(ruta) {
@@ -126,10 +141,11 @@ function seccion(titulo, items) {
  */
 function item(m, e, href) {
   const contenido = [Icono(m.icono), h('span', { class: 'menu-item__texto' }, m.titulo)];
+  const ayuda = { title: m.titulo }; // en el menú compacto, el nombre aparece al apoyar el mouse
   if (e.estado === 'proximamente') {
     return h(
       'span',
-      { class: 'menu-item menu-item--inactivo', 'aria-disabled': 'true' },
+      { class: 'menu-item menu-item--inactivo', 'aria-disabled': 'true', ...ayuda },
       contenido,
       h('span', { class: 'menu-item__marca' }, 'Próximamente'),
     );
@@ -148,7 +164,7 @@ function item(m, e, href) {
   }
   return h(
     'a',
-    { class: ['menu-item', e.estado === 'vacio' && 'menu-item--vacio'], href },
+    { class: ['menu-item', e.estado === 'vacio' && 'menu-item--vacio'], href, ...ayuda },
     contenido,
     e.estado === 'vacio'
       ? h('span', { class: 'menu-item__cantidad' }, '0')

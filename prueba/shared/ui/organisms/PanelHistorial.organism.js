@@ -11,7 +11,13 @@ import { formatearFecha } from '../../utils/fechas.js';
 
 /** @typedef {import('../../core/historial.js').EntradaHistorial} EntradaHistorial */
 
-const ACCION = { alta: 'Alta', cambio: 'Cambio', baja: 'Baja', reactivacion: 'Reactivación' };
+const ACCION = {
+  alta: 'Alta',
+  cambio: 'Cambio',
+  baja: 'Baja',
+  reactivacion: 'Reactivación',
+  eliminacion: 'Eliminación definitiva',
+};
 
 /**
  * Contenido del historial (se usa dentro del panel y en el catálogo).

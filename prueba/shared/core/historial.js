@@ -27,7 +27,8 @@ export const CAMPOS_DEL_SISTEMA = new Set([
  * @property {string} entidad_id
  * @property {string | null} organizacion_id Para no mostrar historial de otra organización (CC03-A).
  * @property {number} revision La revisión que dejó este cambio.
- * @property {'alta' | 'cambio' | 'baja' | 'reactivacion'} accion
+ * @property {'alta' | 'cambio' | 'baja' | 'reactivacion' | 'eliminacion'} accion
+ * @property {string} [resumen] Solo en `eliminacion`: qué era lo eliminado.
  * @property {Cambio[]} cambios
  * @property {string} creado_por
  * @property {string} creado_en
@@ -76,23 +77,35 @@ function accionDe(anterior, actual) {
  * @returns {Promise<{ actual: Registro, entrada: EntradaHistorial | null }>}
  */
 export async function guardarConHistorial(almacen, col, registro, { por, camposSecretos = [] }) {
-  const previo = registro.id ? await almacen.obtener(col, registro.id) : undefined;
-  if (previo && diferencias(previo, registro, { camposSecretos }).length === 0) {
-    return { actual: previo, entrada: null };
-  }
-  const { anterior, actual } = await almacen.guardar(col, registro, { por });
-  const entrada = /** @type {EntradaHistorial} */ (
-    await almacen.agregar('historial', {
-      entidad: col,
-      entidad_id: actual.id,
-      organizacion_id: actual.organizacion_id ?? null,
-      revision: actual.revision,
-      accion: accionDe(anterior, actual),
-      cambios: diferencias(anterior, actual, { camposSecretos }),
-      creado_por: por,
-      creado_en: actual.actualizado_en,
-    })
+  // El dato y su entrada de historial se guardan en la misma transacción (D-018): o los dos o
+  // ninguno. La comparación con lo guardado también se hace adentro, sobre lo último.
+  const { actual, extras } = await almacen.guardar(
+    col,
+    registro,
+    { por },
+    {
+      junto: (anterior, nuevo) => {
+        const cambios = diferencias(anterior, nuevo, { camposSecretos });
+        if (anterior && cambios.length === 0) return null;
+        return [
+          {
+            col: 'historial',
+            registro: {
+              entidad: col,
+              entidad_id: nuevo.id,
+              organizacion_id: nuevo.organizacion_id ?? null,
+              revision: nuevo.revision,
+              accion: accionDe(anterior, nuevo),
+              cambios,
+              creado_por: por,
+              creado_en: nuevo.actualizado_en,
+            },
+          },
+        ];
+      },
+    },
   );
+  const entrada = /** @type {EntradaHistorial | null} */ (extras[0] ?? null);
   return { actual, entrada };
 }
 
@@ -106,12 +119,54 @@ export async function guardarConHistorial(almacen, col, registro, { por, camposS
 export async function darDeBaja(almacen, col, id, { por, motivo, en }) {
   const registro = await almacen.obtener(col, id);
   if (!registro) throw new Error(`No existe ${col}/${id}.`);
+  // Una baja no pisa otra: se conserva la fecha, el autor y el motivo originales.
+  if (registro.baja) throw new Error('Ya está dada de baja.');
   return guardarConHistorial(
     almacen,
     col,
     { ...registro, baja: { en, por, ...(motivo ? { motivo } : {}) } },
     { por },
   );
+}
+
+/**
+ * Reactiva lo dado de baja (BC22-A). El permiso se controla antes. Queda como «reactivacion».
+ * @param {Almacen} almacen
+ * @param {Coleccion} col
+ * @param {string} id
+ * @param {{ por: string }} opciones
+ */
+export async function reactivar(almacen, col, id, { por }) {
+  const registro = await almacen.obtener(col, id);
+  if (!registro) throw new Error(`No existe ${col}/${id}.`);
+  if (!registro.baja) throw new Error('No está dado de baja.');
+  return guardarConHistorial(almacen, col, { ...registro, baja: null }, { por });
+}
+
+/**
+ * Eliminación definitiva (RN-2): borra el dato y, en la misma transacción, deja una entrada
+ * «eliminacion» en el historial con quién, cuándo y un resumen. El permiso se controla antes.
+ * @param {Almacen} almacen
+ * @param {Coleccion} col
+ * @param {string} id
+ * @param {{ por: string, resumen: string }} opciones
+ * @returns {Promise<EntradaHistorial>}
+ */
+export async function eliminarConRegistro(almacen, col, id, { por, resumen }) {
+  const entrada = await almacen.eliminarCon(col, id, (anterior) => ({
+    col: 'historial',
+    registro: {
+      entidad: col,
+      entidad_id: id,
+      organizacion_id: anterior.organizacion_id ?? null,
+      revision: (anterior.revision ?? 0) + 1,
+      accion: 'eliminacion',
+      cambios: [],
+      resumen,
+      creado_por: por,
+    },
+  }));
+  return /** @type {EntradaHistorial} */ (entrada);
 }
 
 /**

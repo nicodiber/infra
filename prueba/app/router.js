@@ -83,10 +83,24 @@ export function resolver(rutas, ruta) {
  */
 export function crearRouter({ rutas, destino, noEncontrada, alCambiar }) {
   let turno = 0;
-  let anterior = location.hash;
   /** @type {(() => boolean | Promise<boolean>) | null} */
   let guardia = null;
+  // Posición de cada entrada del historial del navegador (en history.state): sirve para saber
+  // si un cambio de hash fue «Atrás» o una navegación nueva, y deshacerlo sin romper la pila.
+  let posicion = 0;
+  let ignorarProximo = false;
+  const posDe = (/** @type {any} */ estado) =>
+    typeof estado?.posicion === 'number' ? estado.posicion : null;
+  function marcarPosicion() {
+    const p = posDe(history.state);
+    if (p !== null) posicion = p;
+    else {
+      posicion += 1;
+      history.replaceState({ posicion }, '', location.hash || '#/');
+    }
+  }
   async function dibujar() {
+    marcarPosicion();
     const { ruta, filtros } = parsearHash(location.hash || '#/');
     const encontrada = resolver(rutas, ruta);
     /** @type {Contexto} */
@@ -95,19 +109,27 @@ export function crearRouter({ rutas, destino, noEncontrada, alCambiar }) {
     guardia = null;
     const nodo = encontrada ? await encontrada.definicion.vista(contexto) : noEncontrada(contexto);
     if (miTurno !== turno) return; // llegó otra navegación mientras cargaba
-    anterior = location.hash;
     destino.replaceChildren(nodo);
     alCambiar?.(contexto);
   }
   /** Antes de cambiar de pantalla, pregunta a la guardia (cambios sin guardar, RS26-A). */
   async function alCambiarHash() {
+    if (ignorarProximo) {
+      ignorarProximo = false; // es la vuelta atrás que hicimos nosotros al cancelar
+      return;
+    }
     if (!guardia) return dibujar();
-    const nuevo = location.hash;
-    history.replaceState(null, '', anterior || '#/'); // vuelve sin disparar hashchange
+    // El navegador ya se movió. «Atrás» llega a una entrada con posición menor.
+    const destinoPos = posDe(history.state);
+    const fueAtras = destinoPos !== null && destinoPos < posicion;
     if (await guardia()) {
       guardia = null;
-      location.hash = nuevo;
+      return dibujar(); // ya estamos en el destino: no se agrega ni se pisa ninguna entrada
     }
+    // Seguir editando: volver a la entrada del formulario sin perder la anterior.
+    ignorarProximo = true;
+    if (fueAtras) history.forward();
+    else history.back();
   }
   return {
     iniciar() {
@@ -127,7 +149,7 @@ export function crearRouter({ rutas, destino, noEncontrada, alCambiar }) {
      */
     cambiarFiltros(filtros) {
       const { ruta } = parsearHash(location.hash);
-      history.replaceState(null, '', construirHash(ruta, filtros));
+      history.replaceState({ posicion }, '', construirHash(ruta, filtros));
       return dibujar();
     },
     /**

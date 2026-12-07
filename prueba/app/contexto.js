@@ -27,6 +27,7 @@
  * @property {(fn: (() => boolean | Promise<boolean>) | null) => void} proteger
  * @property {() => Promise<void>} alCambiarDatos Redibuja el menú (cantidades).
  * @property {(evento: string, datos?: Record<string, string | number>) => void} registrar
+ * @property {() => Promise<void>} redibujar Vuelve a dibujar la pantalla actual (p. ej. tras reactivar).
  *   Métrica de uso (D-080): solo nombres de eventos y datos sin secretos.
  */
 

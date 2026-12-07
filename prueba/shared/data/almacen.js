@@ -55,6 +55,18 @@ const NOMBRE_BASE = 'infradoc-app';
  * @property {(col: string, id: string) => Promise<Registro | undefined>} leer
  * @property {(col: string, registro: Registro) => Promise<void>} escribir
  * @property {(col: string, id: string) => Promise<void>} borrar
+ * @property {(col: string, id: string | undefined, construir: Construir) => Promise<Escritura | null>} actualizar
+ *   Lee, decide y escribe en UNA transacción (atómico): lee el registro `id` de `col`, llama a
+ *   `construir(anterior)` (síncrona; si lanza, no se escribe nada) y escribe lo que devuelve. Si
+ *   devuelve null, no escribe. Así la revisión se controla y el historial se guarda junto con el
+ *   dato: o se guardan los dos o ninguno.
+ */
+
+/**
+ * @typedef {{ col: string, registro: Registro }} Escritura1
+ * @typedef {{ principal: Registro, extras: Escritura1[], borrar?: true }} Escritura
+ *   `borrar`: en vez de escribir `principal`, lo borra (eliminación definitiva con registro).
+ * @typedef {(anterior: Registro | undefined) => Escritura | null} Construir
  */
 
 /** Error cuando alguien guardó una versión más nueva del mismo registro. */
@@ -108,30 +120,65 @@ export function crearAlmacen({
 
     /**
      * Crea o actualiza. Si el registro trae `revision`, debe coincidir con la guardada
-     * (si no, ErrorConflicto: otra persona lo cambió antes).
+     * (si no, ErrorConflicto: otra persona lo cambió antes). Lectura, control y escritura van en
+     * una sola transacción (atómico).
+     * `junto(anterior, actual)` devuelve registros inmutables para guardar en la MISMA
+     * transacción (p. ej. la entrada de historial), o null si no hay que guardar nada (no cambió).
      * @param {Coleccion} col
      * @param {Registro} registro
      * @param {{ por: string }} quien id del usuario que guarda
-     * @returns {Promise<{ anterior: Registro | undefined, actual: Registro }>}
+     * @param {{ junto?: (anterior: Registro | undefined, actual: Registro) => Escritura1[] | null }} [opciones]
+     * @returns {Promise<{ anterior: Registro | undefined, actual: Registro, extras: Registro[] }>}
      */
-    async guardar(col, registro, quien) {
-      const anterior = registro.id ? await motor.leer(col, registro.id) : undefined;
-      if (anterior && registro.revision !== undefined && registro.revision !== anterior.revision) {
-        throw new ErrorConflicto(col, anterior.id ?? '', registro.revision, anterior.revision);
-      }
+    async guardar(col, registro, quien, { junto } = {}) {
       const momento = ahora();
-      const actual = {
-        ...registro,
-        id: anterior?.id ?? registro.id ?? nuevoId(),
-        creado_en: anterior?.creado_en ?? momento,
-        creado_por: anterior?.creado_por ?? quien.por,
-        actualizado_en: momento,
-        actualizado_por: quien.por,
-        revision: (anterior?.revision ?? 0) + 1,
-        baja: registro.baja ?? null,
+      /** @type {Registro | undefined} */
+      let previo;
+      /** @type {Registro | undefined} */
+      let sinCambios;
+      const escrito = await motor.actualizar(col, registro.id, (anterior) => {
+        previo = anterior;
+        const actual = {
+          ...registro,
+          id: anterior?.id ?? registro.id ?? nuevoId(),
+          creado_en: anterior?.creado_en ?? momento,
+          creado_por: anterior?.creado_por ?? quien.por,
+          actualizado_en: momento,
+          actualizado_por: quien.por,
+          revision: (anterior?.revision ?? 0) + 1,
+          baja: registro.baja ?? null,
+        };
+        const extras = junto ? junto(anterior, actual) : [];
+        if (extras === null) {
+          sinCambios = anterior;
+          return null;
+        }
+        if (
+          anterior &&
+          registro.revision !== undefined &&
+          registro.revision !== anterior.revision
+        ) {
+          throw new ErrorConflicto(col, anterior.id ?? '', registro.revision, anterior.revision);
+        }
+        return {
+          principal: actual,
+          extras: extras.map((e) => ({
+            col: e.col,
+            registro: {
+              ...e.registro,
+              id: e.registro.id ?? nuevoId(),
+              creado_en: e.registro.creado_en ?? momento,
+            },
+          })),
+        };
+      });
+      if (!escrito)
+        return { anterior: previo, actual: /** @type {Registro} */ (sinCambios), extras: [] };
+      return {
+        anterior: previo,
+        actual: escrito.principal,
+        extras: escrito.extras.map((e) => e.registro),
       };
-      await motor.escribir(col, actual);
-      return { anterior, actual };
     },
 
     /**
@@ -148,6 +195,28 @@ export function crearAlmacen({
       };
       await motor.escribir(col, actual);
       return actual;
+    },
+
+    /**
+     * Eliminación DEFINITIVA con registro, atómica: borra `id` y guarda lo que devuelve
+     * `registrar(anterior)` en la misma transacción. El permiso se controla antes (RN-2).
+     * @param {Coleccion} col
+     * @param {string} id
+     * @param {(anterior: Registro) => Escritura1} registrar
+     * @returns {Promise<Registro>} El registro guardado (p. ej. la entrada de historial).
+     */
+    async eliminarCon(col, id, registrar) {
+      const momento = ahora();
+      const res = await motor.actualizar(col, id, (anterior) => {
+        if (!anterior) throw new Error(`No existe ${col}/${id}.`);
+        const e = registrar(anterior);
+        return {
+          principal: anterior,
+          borrar: true,
+          extras: [{ col: e.col, registro: { ...e.registro, id: nuevoId(), creado_en: momento } }],
+        };
+      });
+      return /** @type {Escritura} */ (res).extras[0].registro;
     },
 
     /**
@@ -199,11 +268,25 @@ export function motorMemoria() {
     async borrar(col, id) {
       tabla(col).delete(id);
     },
+    async actualizar(col, id, construir) {
+      // Síncrono entre la lectura y la escritura: nadie se mete en el medio.
+      const previo = id ? tabla(col).get(id) : undefined;
+      const res = construir(previo ? structuredClone(previo) : undefined);
+      if (!res) return null;
+      if (res.borrar) tabla(col).delete(String(res.principal.id));
+      else tabla(col).set(String(res.principal.id), structuredClone(res.principal));
+      for (const e of res.extras)
+        tabla(e.col).set(String(e.registro.id), structuredClone(e.registro));
+      return structuredClone(res);
+    },
   };
 }
 
 /**
  * Motor IndexedDB (el navegador). Una object store por colección, con clave `id`.
+ * Las escrituras se dan por hechas recién cuando la transacción termina (`oncomplete`): una
+ * transacción puede abortar al confirmar (cuota llena, error de disco) aunque el pedido haya
+ * salido bien.
  * @param {string} [nombreBase]
  * @returns {Motor}
  */
@@ -219,34 +302,97 @@ export function motorIndexedDB(nombreBase = NOMBRE_BASE) {
           if (!db.objectStoreNames.contains(col)) db.createObjectStore(col, { keyPath: 'id' });
         }
       };
-      pedido.onsuccess = () => resolver(pedido.result);
+      pedido.onsuccess = () => {
+        const db = pedido.result;
+        // Otra pestaña con un esquema nuevo: cerrar para no bloquearla y reabrir después.
+        db.onversionchange = () => {
+          db.close();
+          abierta = null;
+        };
+        resolver(db);
+      };
       pedido.onerror = () => rechazar(pedido.error);
+      pedido.onblocked = () =>
+        rechazar(new Error('Cerrá las otras pestañas de Infradoc y volvé a cargar la página.'));
+    });
+    // Si falla al abrir, el próximo intento vuelve a probar (no queda la promesa rechazada).
+    abierta.catch(() => {
+      abierta = null;
     });
     return abierta;
   };
   /**
+   * @param {IDBTransaction} tx
+   * @returns {Promise<void>}
+   */
+  const terminada = (tx) =>
+    new Promise((resolver, rechazar) => {
+      tx.oncomplete = () => resolver();
+      tx.onabort = () => rechazar(tx.error ?? new Error('No se pudo guardar.'));
+      tx.onerror = () => rechazar(tx.error ?? new Error('No se pudo guardar.'));
+    });
+  /**
    * @template T
    * @param {string} col
-   * @param {IDBTransactionMode} modo
    * @param {(store: IDBObjectStore) => IDBRequest<T>} accion
    * @returns {Promise<T>}
    */
-  const operar = async (col, modo, accion) => {
+  const leerCon = async (col, accion) => {
     const db = await abrir();
     return new Promise((resolver, rechazar) => {
-      const pedido = accion(db.transaction(col, modo).objectStore(col));
+      const pedido = accion(db.transaction(col, 'readonly').objectStore(col));
       pedido.onsuccess = () => resolver(pedido.result);
       pedido.onerror = () => rechazar(pedido.error);
     });
   };
+  /** @param {string} col @param {(store: IDBObjectStore) => void} accion */
+  const escribirCon = async (col, accion) => {
+    const db = await abrir();
+    const tx = db.transaction(col, 'readwrite');
+    const fin = terminada(tx);
+    accion(tx.objectStore(col));
+    await fin;
+  };
   return {
-    leerTodos: (col) => operar(col, 'readonly', (s) => s.getAll()),
-    leer: (col, id) => operar(col, 'readonly', (s) => s.get(id)),
-    escribir: async (col, registro) => {
-      await operar(col, 'readwrite', (s) => s.put(registro));
-    },
-    borrar: async (col, id) => {
-      await operar(col, 'readwrite', (s) => s.delete(id));
+    leerTodos: (col) => leerCon(col, (s) => s.getAll()),
+    leer: (col, id) => leerCon(col, (s) => s.get(id)),
+    escribir: (col, registro) => escribirCon(col, (s) => s.put(registro)),
+    borrar: (col, id) => escribirCon(col, (s) => s.delete(id)),
+    async actualizar(col, id, construir) {
+      const db = await abrir();
+      // Se abre sobre todas las colecciones: los extras (historial) se conocen recién al construir.
+      const tx = db.transaction([...COLECCIONES], 'readwrite');
+      const fin = terminada(tx);
+      /** @type {Escritura | null} */
+      let res = null;
+      /** @type {unknown} */
+      let fallo = null;
+      const seguir = (/** @type {Registro | undefined} */ previo) => {
+        try {
+          res = construir(previo);
+        } catch (e) {
+          fallo = e;
+          tx.abort();
+          return;
+        }
+        if (!res) return;
+        if (res.borrar) tx.objectStore(col).delete(String(res.principal.id));
+        else tx.objectStore(col).put(res.principal);
+        for (const e of res.extras) tx.objectStore(e.col).put(e.registro);
+      };
+      if (id) {
+        const pedido = tx.objectStore(col).get(id);
+        pedido.onsuccess = () => seguir(pedido.result);
+      } else {
+        seguir(undefined);
+      }
+      try {
+        await fin;
+      } catch (e) {
+        throw fallo ?? e;
+      }
+      if (fallo) throw fallo;
+      return res;
     },
   };
 }

@@ -11,7 +11,8 @@ import { Icono } from './Icono.atom.js';
  * @property {boolean} [deshabilitado]
  * @property {string} [ayuda] Texto de ayuda (title), por ejemplo «Disponible en la próxima versión».
  * @property {'button' | 'submit'} [tipo]
- * @property {(evento: MouseEvent) => void} [alHacerClic]
+ * @property {(evento: MouseEvent) => unknown} [alHacerClic] Si devuelve una
+ *   promesa, el botón queda deshabilitado hasta que termina (un doble clic no repite la acción).
  */
 
 /**
@@ -30,10 +31,33 @@ export function Boton(opciones) {
         disabled: opciones.deshabilitado ?? false,
         title: opciones.ayuda ?? (soloIcono ? texto : null),
         'aria-label': soloIcono ? texto : null,
-        onClick: opciones.alHacerClic,
+        onClick: opciones.alHacerClic ? enUnaVez(opciones.alHacerClic) : null,
       },
       icono ? Icono(icono, { tamano: 20 }) : null,
       soloIcono ? null : h('span', null, texto),
     )
   );
+}
+
+/**
+ * Envuelve el manejador: mientras corre una acción asíncrona, el botón no acepta otro clic.
+ * @param {(evento: MouseEvent) => unknown} fn
+ * @returns {(evento: MouseEvent) => void}
+ */
+function enUnaVez(fn) {
+  let corriendo = false;
+  return (evento) => {
+    if (corriendo) return;
+    const boton = /** @type {HTMLButtonElement} */ (evento.currentTarget);
+    const res = fn(evento);
+    if (!(res instanceof Promise)) return;
+    corriendo = true;
+    boton.disabled = true;
+    res
+      .finally(() => {
+        corriendo = false;
+        boton.disabled = false;
+      })
+      .catch(() => {}); // el error ya lo ve quien escuche `res`; esto solo rehabilita el botón
+  };
 }

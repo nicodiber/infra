@@ -8,12 +8,7 @@ import { Campo } from '../shared/ui/atoms/Campo.atom.js';
 import { Chip } from '../shared/ui/atoms/Chip.atom.js';
 import { EtiquetaEstado } from '../shared/ui/atoms/EtiquetaEstado.atom.js';
 import { CampoConEtiqueta } from '../shared/ui/molecules/CampoConEtiqueta.molecule.js';
-import {
-  NOMBRES_GRUPO,
-  GRUPOS,
-  permisosEfectivos,
-  PLANTILLAS_INICIALES,
-} from '../shared/core/permisos.js';
+import { NOMBRES_GRUPO, GRUPOS, puede } from '../shared/core/permisos.js';
 
 /** @typedef {import('../shared/core/sesion.js').UsuarioSesion} UsuarioSesion */
 /** @typedef {import('./router.js').Filtros} Filtros */
@@ -26,28 +21,25 @@ const NOMBRE_ROL = { superadmin: 'Superadmin', admin: 'Admin', operario: 'Operar
  * @param {string} organizacion
  */
 export function VistaInicio(usuario, organizacion) {
-  const efectivos = permisosEfectivos(usuario, PLANTILLAS_INICIALES);
-  const resumen =
-    usuario.usuario_rol === 'operario'
-      ? h(
-          'ul',
-          null,
-          GRUPOS.map((g) => {
-            const nivel = efectivos.has(`${g}:cargar`)
-              ? 'ver y cargar'
-              : efectivos.has(`${g}:ver`)
-                ? 'solo ver'
-                : 'sin acceso';
-            return h('li', null, `${NOMBRES_GRUPO[g]}: ${nivel}`);
-          }),
-        )
-      : h(
-          'p',
-          null,
-          usuario.usuario_rol === 'superadmin'
-            ? 'Acceso total a todas las organizaciones y al menú Global.'
-            : 'Acceso total a tu organización. Ver contraseñas requiere «ver credenciales».',
-        );
+  // Se pregunta al módulo de permisos, nunca por el rol (src/CLAUDE.md).
+  const nivelDe = (/** @type {import('../shared/core/permisos.js').Grupo} */ grupo) =>
+    puede(usuario, 'cargar', { grupo })
+      ? 'ver y cargar'
+      : puede(usuario, 'ver', { grupo })
+        ? 'solo ver'
+        : 'sin acceso';
+  const resumen = h(
+    'div',
+    null,
+    puede(usuario, 'verGlobal')
+      ? h('p', null, 'Acceso total a todas las organizaciones y al menú Global.')
+      : null,
+    h(
+      'ul',
+      null,
+      GRUPOS.map((g) => h('li', null, `${NOMBRES_GRUPO[g]}: ${nivelDe(g)}`)),
+    ),
+  );
   return h(
     'section',
     null,

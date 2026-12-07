@@ -39,7 +39,14 @@ import { puede, permisosQueNoPuedeDar } from './permisos.js';
 export function puedeResolver(aprobador, solicitud) {
   if (!aprobador || aprobador.id === solicitud.solicitante_id) return false;
   if (solicitud.solicitud_estado !== 'pendiente') return false;
-  return puede(aprobador, 'gestionarUsuarios', { organizacion_id: solicitud.organizacion_id });
+  const org = { organizacion_id: solicitud.organizacion_id };
+  if (!puede(aprobador, 'gestionarUsuarios', org)) return false;
+  // Nadie da lo que no tiene: para una credencial hay que poder verla; para una baja, darla.
+  if (solicitud.solicitud_tipo === 'credencial') {
+    return puede(aprobador, 'verCredenciales', { ...org, grupo: 'accesos' });
+  }
+  if (solicitud.solicitud_tipo === 'baja') return puede(aprobador, 'darBaja', org);
+  return true;
 }
 
 /**
@@ -55,6 +62,12 @@ export function resolverSolicitud(solicitud, aprobador, decision, { solicitante,
   if (!puedeResolver(aprobador, solicitud)) {
     throw new Error('No podés resolver esta solicitud.');
   }
+  if (
+    solicitante.id !== solicitud.solicitante_id ||
+    solicitante.organizacion_id !== solicitud.organizacion_id
+  ) {
+    throw new Error('El usuario no es quien hizo la solicitud.');
+  }
   const resuelta = {
     ...solicitud,
     solicitud_estado: decision,
@@ -69,7 +82,12 @@ export function resolverSolicitud(solicitud, aprobador, decision, { solicitante,
     throw new Error('Pidió permisos que vos no tenés para dar.');
   }
   const sumados = new Set([...(solicitante.usuario_permisos_sumados ?? []), ...pedidos]);
-  const quitados = (solicitante.usuario_permisos_quitados ?? []).filter((p) => !sumados.has(p));
+  // «Cargar» incluye «ver»: si «ver» estaba quitado, también se libera (si no, no tendría efecto).
+  const liberados = new Set(sumados);
+  for (const p of pedidos) {
+    if (p.endsWith(':cargar')) liberados.add(/** @type {Permiso} */ (p.replace(':cargar', ':ver')));
+  }
+  const quitados = (solicitante.usuario_permisos_quitados ?? []).filter((p) => !liberados.has(p));
   return {
     solicitud: resuelta,
     solicitante: {

@@ -15,6 +15,7 @@ import { Ficha } from '../shared/ui/templates/Ficha.template.js';
 import { Formulario } from '../shared/ui/templates/Formulario.template.js';
 import { valoresIniciales } from '../shared/core/campos.js';
 import { ErrorValidacion } from '../shared/data/entidad.repo.js';
+import { ErrorConflicto } from '../shared/data/almacen.js';
 import { normalizarTexto } from '../features/licencias/services/licenciaBusqueda.service.js';
 
 /** @typedef {import('./contexto.js').ContextoVista} ContextoVista */
@@ -27,7 +28,7 @@ import { normalizarTexto } from '../features/licencias/services/licenciaBusqueda
  * @property {(ctx: ContextoVista) => string} base Ruta del listado.
  * @property {string} titulo Plural («Proveedores»).
  * @property {string} campoNombre Campo que hace de título.
- * @property {(ctx: ContextoVista, accion: 'cargar' | 'darBaja') => boolean} puede
+ * @property {(ctx: ContextoVista, accion: 'cargar' | 'darBaja' | 'reactivar') => boolean} puede
  * @property {(ctx: ContextoVista, r: Registro) => Promise<Node[]>} [accionesFicha] Botones extra.
  * @property {(ctx: ContextoVista, r: Registro) => Promise<Node | null>} [extraFicha]
  * @property {(ctx: ContextoVista, r: Registro) => Promise<void>} [darDeBaja] Reemplaza la baja simple.
@@ -152,6 +153,28 @@ export function crearVistasEntidad(cfg) {
         }),
       );
     }
+    // Reactivar lo dado de baja (BC22-A): Superadmin y Admin; queda en el historial.
+    if (r.baja && cfg.puede(ctx, 'reactivar')) {
+      acciones.push(
+        Boton({
+          texto: 'Reactivar',
+          icono: 'check',
+          variante: 'primario',
+          alHacerClic: async () => {
+            const ok = await confirmar({
+              titulo: `¿Reactivar «${nombre}»?`,
+              mensaje: 'Vuelve a estar activo. La reactivación queda en el historial.',
+              confirmar: 'Reactivar',
+            });
+            if (!ok) return;
+            await cfg.repo(ctx).reactivar(ctx.usuario, String(r.id));
+            ctx.registrar(`${modelo.coleccion}_reactivar`);
+            await ctx.alCambiarDatos();
+            await ctx.redibujar();
+          },
+        }),
+      );
+    }
     return h(
       'div',
       null,
@@ -173,7 +196,8 @@ export function crearVistasEntidad(cfg) {
     const base = cfg.base(ctx);
     const id = ctx.params.id;
     const previo = id ? await cfg.repo(ctx).obtener(ctx.usuario, id) : undefined;
-    if (!cfg.puede(ctx, 'cargar') || (id && (!previo || previo.baja))) {
+    const deOtraOrg = previo && modelo.deOrganizacion && previo.organizacion_id !== orgDe(ctx);
+    if (!cfg.puede(ctx, 'cargar') || (id && (!previo || previo.baja || deOtraOrg))) {
       return h(
         'section',
         null,
@@ -199,6 +223,9 @@ export function crearVistasEntidad(cfg) {
           ctx.ir(`${base}/${g.id}`);
         } catch (e) {
           if (e instanceof ErrorValidacion) return e.errores;
+          if (e instanceof ErrorConflicto) {
+            throw new Error('mientras editabas, otra persona guardó cambios. Volvé a abrirlo.');
+          }
           throw e;
         }
       },

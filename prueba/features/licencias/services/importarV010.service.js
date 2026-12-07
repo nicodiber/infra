@@ -38,7 +38,7 @@ export function leerPaqueteV010(paquete) {
     id: String(o.id),
     nombre: String(o.organizacion_nombre ?? o.id),
     licencias: p.licencias.filter(
-      (/** @type {any} */ l) => l.organizacion_id === o.id && !l.eliminado_en,
+      (/** @type {any} */ l) => String(l.organizacion_id) === String(o.id) && !l.eliminado_en,
     ).length,
   }));
 }
@@ -82,7 +82,7 @@ export async function importarLicenciasV010(paquete, { usuario, repos, organizac
   leerPaqueteV010(paquete);
   const viejas = /** @type {Record<string, any>[]} */ (
     /** @type {any} */ (paquete).licencias
-  ).filter((l) => !origen || l.organizacion_id === origen);
+  ).filter((l) => !origen || String(l.organizacion_id) === origen); // ids numéricos o texto
   const existentes = await repos.licencias.listar(usuario, { organizacion_id });
   const vistas = new Set(existentes.map(claveRepetida));
   /** @type {Map<string, string>} nombre normalizado → id */

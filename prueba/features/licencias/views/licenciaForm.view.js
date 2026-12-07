@@ -26,7 +26,8 @@ export async function VistaFormLicencia(ctx) {
   const base = rutaBase(ctx);
   const id = ctx.params.id;
   const previo = id ? await repos.licencias.obtener(usuario, id) : undefined;
-  if (id && (!previo || previo.baja)) {
+  const deOtraOrg = previo && ctx.organizacion && previo.organizacion_id !== ctx.organizacion.id;
+  if (id && (!previo || previo.baja || deOtraOrg)) {
     return h(
       'section',
       null,
@@ -66,7 +67,10 @@ export async function VistaFormLicencia(ctx) {
   }
 
   const opcionesProveedor = apoyo.proveedores
-    .filter((p) => !p.baja && p.organizacion_id === orgId)
+    // El proveedor que ya tenía se ofrece aunque esté de baja: guardar no lo borra sin avisar.
+    .filter(
+      (p) => p.organizacion_id === orgId && (!p.baja || (previo && p.id === previo.proveedor_id)),
+    )
     .map((p) => ({ valor: String(p.id), texto: p.proveedor_nombre }));
 
   const destinoAlSalir = previo ? `${base}/${previo.id}` : base;

@@ -66,19 +66,25 @@ export async function VistaLicencias(ctx) {
 
   /** @param {Record<string, string>} cambios */
   const filtrar = (cambios) => ctx.cambiarFiltros({ ...filtros, ...cambios });
-  const chip = (/** @type {string} */ texto, /** @type {number} */ n, /** @type {string} */ v) =>
+  /**
+   * Chip de filtro con el mismo color que la etiqueta de ese estado en la tabla.
+   * @param {string} texto @param {number} n @param {string} v
+   * @param {import('../../../shared/ui/atoms/Chip.atom.js').OpcionesChip['tono']} [tono]
+   */
+  const chip = (texto, n, v, tono) =>
     Chip({
       texto,
       cantidad: n,
+      tono,
       seleccionado: (filtros.estado ?? '') === v,
       alHacerClic: () => filtrar({ estado: v }),
     });
   const chips = [
     chip('Todas', cuenta.todas, ''),
     ...Object.entries(ESTADOS).map(([k, e]) =>
-      chip(e.plural, cuenta[/** @type {ClaveEstado} */ (k)], e.url),
+      chip(e.plural, cuenta[/** @type {ClaveEstado} */ (k)], e.url, e.etiqueta),
     ),
-    chip('Dadas de baja', cuenta.bajas, 'baja'),
+    chip('Dadas de baja', cuenta.bajas, 'baja', 'neutro'),
   ];
 
   const buscador = /** @type {HTMLInputElement} */ (
@@ -117,15 +123,32 @@ export async function VistaLicencias(ctx) {
             clave: 'organizacion_id',
             titulo: 'Organización',
             celda: (/** @type {any} */ f) => apoyo.nombresOrganizacion[f.organizacion_id] ?? '—',
+            orden: (/** @type {any} */ f) => apoyo.nombresOrganizacion[f.organizacion_id],
           },
         ]
       : []),
-    ...columnasDesdeModelo(LICENCIA, { nombres: apoyo.nombresProveedor }).filter(
-      (c) => c.clave !== 'licencia_tipo',
-    ),
+    ...columnasDesdeModelo(LICENCIA, { nombres: apoyo.nombresProveedor })
+      .filter((c) => c.clave !== 'licencia_tipo')
+      .map((c) => {
+        if (c.clave === 'proveedor_id') {
+          return { ...c, orden: (/** @type {any} */ f) => apoyo.nombresProveedor[f.proveedor_id] };
+        }
+        if (c.clave === 'licencia_producto') {
+          // Como en Stitch: el producto se lee como enlace a la ficha.
+          return {
+            ...c,
+            celda: (/** @type {any} */ f) =>
+              h('span', { class: 'tabla__enlace' }, String(f.licencia_producto)),
+          };
+        }
+        return c;
+      }),
     {
       clave: '_estado',
       titulo: 'Estado',
+      // De lo más urgente a lo más tranquilo; las dadas de baja al final.
+      orden: (/** @type {any} */ f) =>
+        f.baja ? 9 : { vencida: 0, porVencer: 1, vigente: 2, perpetua: 3 }[String(f._estado)],
       celda: (/** @type {any} */ f) =>
         f.baja
           ? EtiquetaEstado({ texto: 'Dada de baja', estado: 'neutro', icono: 'borrar' })
@@ -136,7 +159,8 @@ export async function VistaLicencias(ctx) {
     },
   ];
 
-  const sinNada = cuenta.todas === 0 && cuenta.bajas === 0 && !filtros.q;
+  // Con una organización elegida en Global, los filtros quedan (para poder volver a «Todas»).
+  const sinNada = cuenta.todas === 0 && cuenta.bajas === 0 && !filtros.q && !filtros.org;
   const contenido = sinNada
     ? h(
         'div',
@@ -172,8 +196,10 @@ export async function VistaLicencias(ctx) {
     );
   }
   return Listado({
-    titulo: global ? 'Licencias · Global' : 'Licencias',
-    descripcion: global ? 'Licencias de todas las organizaciones.' : undefined,
+    titulo: global ? 'Licencias de software · Global' : 'Licencias de software',
+    descripcion: global
+      ? 'Licencias de todas las organizaciones: vencimientos, cantidades y proveedor.'
+      : 'Control de vencimientos, cantidades y proveedor de cada licencia.',
     acciones: acciones.filter((x) => x !== null),
     filtros: sinNada ? [] : [...chips, selectorOrg, buscador].filter((x) => x !== null),
     contenido,

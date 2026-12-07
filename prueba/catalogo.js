@@ -216,6 +216,15 @@ seccion(
   fila(
     Chip({ texto: 'Proveedor: Ejemplo SA', alQuitar: () => undefined }),
     Chip({ texto: 'Solo lectura' }),
+    Chip({ texto: 'Vigentes', cantidad: 3, tono: 'exito', alHacerClic: () => undefined }),
+    Chip({
+      texto: 'Por vencer',
+      cantidad: 1,
+      tono: 'aviso',
+      seleccionado: true,
+      alHacerClic: () => undefined,
+    }),
+    Chip({ texto: 'Vencidas', cantidad: 2, tono: 'error', alHacerClic: () => undefined }),
     Chip({ texto: 'Deshabilitado', alHacerClic: () => undefined, deshabilitado: true }),
   ),
 );

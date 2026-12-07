@@ -1,0 +1,92 @@
+/* Pantalla de ingreso de la demo (Stitch auth_ingreso) */
+.ingreso {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--esp-4);
+}
+.ingreso__tarjeta {
+  width: min(512px, 100%);
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: calc(var(--radio) * 1.5);
+  overflow: hidden;
+}
+.ingreso__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-6);
+}
+.ingreso__titulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  margin: 0;
+  font: var(--texto-titulo-md);
+}
+.ingreso__version {
+  padding: 1px 8px;
+  border-radius: var(--radio-sm);
+  background: var(--color-superficie);
+  color: var(--color-texto-suave);
+  font: var(--texto-mono-sm);
+}
+.ingreso__aviso {
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--radio-sm);
+  background: var(--color-error-contenedor);
+  color: var(--color-error-texto);
+}
+.ingreso__form .boton {
+  justify-content: center;
+}
+.ingreso__rapidos {
+  padding: var(--esp-6);
+  background: var(--color-superficie-baja);
+  border-top: 1px solid var(--color-borde-suave);
+  text-align: center;
+}
+.ingreso__rapidos h2 {
+  margin: 0;
+  font: var(--texto-titulo-sm);
+  font-size: 18px;
+}
+.ingreso__rapidos p {
+  margin: var(--esp-1) 0 var(--esp-4);
+  color: var(--color-texto-suave);
+  font: var(--texto-etiqueta-sm);
+  font-weight: 400;
+}
+.ingreso__accesos {
+  display: grid;
+  gap: var(--esp-2);
+}
+.ingreso__acceso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--color-tarjeta);
+  border: 1px solid var(--color-borde-suave);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  font: var(--texto-etiqueta-lg);
+  text-align: left;
+  cursor: pointer;
+}
+.ingreso__acceso:hover,
+.ingreso__acceso:focus-visible {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+.ingreso__acceso > span {
+  display: flex;
+  flex-direction: column;
+}
+.ingreso__credencial {
+  color: var(--color-texto-suave);
+  font: var(--texto-mono-sm);
+}

@@ -16,7 +16,9 @@
   padding: var(--esp-2) var(--esp-4);
   background: var(--color-superficie-baja);
   color: var(--color-texto-suave);
-  font: var(--texto-etiqueta-lg);
+  font: var(--texto-etiqueta-sm);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-align: left;
   border-bottom: 1px solid var(--color-borde-suave);
 }
@@ -56,4 +58,43 @@
   padding: var(--esp-8) var(--esp-4) !important;
   color: var(--color-texto-suave);
   text-align: center;
+}
+
+/* Orden por columna: toda la cabecera es el botón (asc / desc). */
+.tabla__orden {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.tabla__orden:hover,
+.tabla__orden--activa {
+  color: var(--color-texto);
+}
+.tabla__flecha {
+  font-size: 10px;
+  opacity: 0.45;
+}
+.tabla__orden--activa .tabla__flecha {
+  opacity: 1;
+  color: var(--color-primario);
+}
+.tabla--fin .tabla__orden {
+  flex-direction: row-reverse;
+}
+
+/* Texto principal de la fila que abre la ficha (producto, nombre). */
+.tabla__enlace {
+  color: var(--color-primario);
+  font: var(--texto-titulo-sm);
+}
+.tabla__fila--accion:hover .tabla__enlace {
+  text-decoration: underline;
 }

@@ -5,7 +5,7 @@ import { h } from '../../utils/h.js';
  * @typedef {object} OpcionesCampo
  * @property {string} nombre Atributo `name` (el nombre del campo en el modelo, p. ej. `licencia_producto`).
  * @property {string} [id] Lo pone CampoConEtiqueta para enlazar la etiqueta.
- * @property {'text' | 'number' | 'date' | 'email' | 'url' | 'search' | 'textarea'} [tipo]
+ * @property {'text' | 'number' | 'date' | 'email' | 'url' | 'password' | 'search' | 'textarea'} [tipo]
  * @property {string | number} [valor]
  * @property {string} [placeholder]
  * @property {boolean} [obligatorio]
